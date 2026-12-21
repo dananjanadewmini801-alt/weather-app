@@ -426,3 +426,93 @@ footer {
 .alert-card.success {
     border-left-color: #22c55e;
 }
+
+/* Weather Animation Effects */
+
+#weatherEffects {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* Keep app content above animations */
+
+header,
+main,
+footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Rain Animation */
+
+body.weather-rain #weatherEffects {
+    background-image:
+        repeating-linear-gradient(
+            110deg,
+            transparent 0px,
+            transparent 12px,
+            rgba(120, 190, 255, 0.25) 13px,
+            transparent 15px
+        );
+    background-size: 100px 100px;
+    animation: rainFall 0.7s linear infinite;
+}
+
+@keyframes rainFall {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: -20px 100px;
+    }
+}
+
+/* Snow Animation */
+
+body.weather-snow #weatherEffects {
+    background-image:
+        radial-gradient(white 2px, transparent 3px),
+        radial-gradient(rgba(255,255,255,0.7) 2px, transparent 3px);
+
+    background-size: 80px 80px, 120px 120px;
+
+    background-position: 0 0, 40px 40px;
+
+    animation: snowFall 5s linear infinite;
+}
+
+@keyframes snowFall {
+    from {
+        background-position: 0 0, 40px 40px;
+    }
+
+    to {
+        background-position: 0 200px, 40px 240px;
+    }
+}
+
+/* Sunny Animation */
+
+body.weather-clear #weatherEffects {
+    background:
+        radial-gradient(
+            circle at 80% 15%,
+            rgba(255, 200, 80, 0.18),
+            transparent 35%
+        );
+}
+
+/* Cloudy Animation */
+
+body.weather-clouds #weatherEffects {
+    background:
+        radial-gradient(
+            ellipse at 20% 20%,
+            rgba(180, 200, 220, 0.10),
+            transparent 40%
+        );
+}
