@@ -232,7 +232,34 @@ document.getElementById("weatherIcon").innerHTML = `
     // Atmospheric Pressure
     document.getElementById("pressure").textContent =
         `${data.main.pressure} hPa`;
+    
+// Feels Like Temperature
+document.getElementById("feelsLike").textContent =
+    `${Math.round(data.main.feels_like)}°C`;
 
+// Convert Unix timestamp into local time
+function formatTime(timestamp, timezone) {
+
+    const date = new Date((timestamp + timezone) * 1000);
+
+    return date.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC"
+    });
+}
+
+// Sunrise
+document.getElementById("sunrise").textContent =
+    formatTime(data.sys.sunrise, data.timezone);
+
+// Sunset
+document.getElementById("sunset").textContent =
+    formatTime(data.sys.sunset, data.timezone);
+
+// Visibility (meters to kilometers)
+document.getElementById("visibility").textContent =
+    `${(data.visibility / 1000).toFixed(1)} km`;
 
 }
 

@@ -346,3 +346,36 @@ footer {
     font-size: 13px;
     text-transform: capitalize;
 }
+
+/* Improved Weather Details */
+
+.weather-details {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.detail-card {
+    min-height: 145px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.detail-card span {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.detail-card h3 {
+    font-size: 16px;
+}
+
+.detail-card p {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+@media(max-width: 750px) {
+    .weather-details {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
