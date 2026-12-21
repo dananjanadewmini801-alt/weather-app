@@ -3,6 +3,9 @@
 // 1. API CONFIGURATION
 // ======================================
 
+// Add your NEW OpenWeatherMap API key here.
+// Do not share your API key publicly.
+
 const API_KEY = "9b6cdb6dd37ad8ae70f3fa6547b5ceaf";
 
 const CURRENT_URL =
@@ -13,21 +16,37 @@ const FORECAST_URL =
 
 
 // ======================================
-// 2. HTML ELEMENTS
+// 2. GLOBAL VARIABLES
+// ======================================
+
+let currentUnit = "C";
+
+let lastWeatherData = null;
+
+let lastForecastData = null;
+
+
+// ======================================
+// 3. HTML ELEMENTS
 // ======================================
 
 const cityInput = document.getElementById("cityInput");
+
 const searchBtn = document.getElementById("searchBtn");
 
 const loading = document.getElementById("loading");
+
 const message = document.getElementById("message");
 
 const weatherContent =
     document.getElementById("weatherContent");
 
+const unitToggle =
+    document.getElementById("unitToggle");
+
 
 // ======================================
-// 3. EVENT LISTENERS
+// 4. EVENT LISTENERS
 // ======================================
 
 searchBtn.addEventListener("click", searchWeather);
@@ -40,9 +59,32 @@ cityInput.addEventListener("keydown", function(event) {
 
 });
 
+unitToggle.addEventListener("click", toggleTemperature);
+
 
 // ======================================
-// 4. SEARCH WEATHER FUNCTION
+// 5. TEMPERATURE CONVERSION
+// ======================================
+
+function convertTemperature(celsius) {
+
+    if (currentUnit === "F") {
+        return (celsius * 9 / 5) + 32;
+    }
+
+    return celsius;
+
+}
+
+function formatTemperature(celsius) {
+
+    return `${Math.round(convertTemperature(celsius))}°${currentUnit}`;
+
+}
+
+
+// ======================================
+// 6. SEARCH WEATHER
 // ======================================
 
 async function searchWeather() {
@@ -51,35 +93,32 @@ async function searchWeather() {
 
     if (city === "") {
 
-        message.textContent =
-            "Please enter a city name!";
+        message.textContent = "Please enter a city name!";
 
         weatherContent.classList.add("hidden");
 
         return;
     }
 
-    if (API_KEY === "YOUR_NEW_API_KEY") {
+    if (API_KEY === "YOUR_NEW_API_KEY" || API_KEY.trim() === "") {
 
-        message.textContent =
-            "Please configure your API key.";
+        message.textContent = "Please configure your API key.";
 
         return;
     }
 
-    // Show loading
-loading.classList.remove("hidden");
-loading.style.display = "block";
+    loading.classList.remove("hidden");
 
-weatherContent.classList.add("hidden");
+    loading.style.display = "block";
 
-message.textContent = "";
+    weatherContent.classList.add("hidden");
 
-searchBtn.disabled = true;
+    message.textContent = "";
+
+    searchBtn.disabled = true;
 
     try {
 
-        // Fetch current weather and forecast
         const [weatherResponse, forecastResponse] =
             await Promise.all([
 
@@ -93,40 +132,63 @@ searchBtn.disabled = true;
 
             ]);
 
-        // Handle API errors
+
+        // Current weather error handling
+
         if (!weatherResponse.ok) {
 
             const errorData = await weatherResponse.json();
 
             if (weatherResponse.status === 404) {
+
                 throw new Error(
                     "City not found! Please enter a valid city."
                 );
+
             }
 
             throw new Error(
                 errorData.message || "Unable to get weather data."
             );
+
         }
+
+
+        // Forecast error handling
 
         if (!forecastResponse.ok) {
 
             throw new Error(
                 "Unable to load weather forecast."
             );
+
         }
 
+
         // Convert JSON data
+
         const weatherData = await weatherResponse.json();
 
         const forecastData = await forecastResponse.json();
 
-        // Display data
+
+        // Save weather data
+
+        lastWeatherData = weatherData;
+
+        lastForecastData = forecastData;
+
+
+        // Display weather information
+
         displayWeather(weatherData);
 
-displayHourlyForecast(forecastData);
+        displayHourlyForecast(forecastData);
 
-displayForecast(forecastData);
+        displayForecast(forecastData);
+
+
+        // Show weather content
 
         weatherContent.classList.remove("hidden");
 
@@ -142,18 +204,19 @@ displayForecast(forecastData);
 
     finally {
 
-    loading.classList.add("hidden");
-    loading.style.display = "none";
+        loading.classList.add("hidden");
 
-    searchBtn.disabled = false;
+        loading.style.display = "none";
 
-}
+        searchBtn.disabled = false;
+
+    }
 
 }
 
 
 // ======================================
-// 5. WEATHER ICON FUNCTION
+// 7. WEATHER ICON FUNCTION
 // ======================================
 
 function getWeatherIcon(condition, iconCode) {
@@ -182,13 +245,41 @@ function getWeatherIcon(condition, iconCode) {
 
 
 // ======================================
-// 6. DISPLAY CURRENT WEATHER
+// 8. FORMAT SUNRISE AND SUNSET TIME
+// ======================================
+
+function formatTime(timestamp, timezone) {
+
+    const date = new Date((timestamp + timezone) * 1000);
+
+    return date.toLocaleTimeString("en-US", {
+
+        hour: "2-digit",
+
+        minute: "2-digit",
+
+        hour12: true,
+
+        timeZone: "UTC"
+
+    });
+
+}
+
+
+// ======================================
+// 9. DISPLAY CURRENT WEATHER
 // ======================================
 
 function displayWeather(data) {
 
+    // City name
+
     document.getElementById("cityName").textContent =
         `${data.name}, ${data.sys.country}`;
+
+
+    // Current date
 
     document.getElementById("date").textContent =
         new Date().toLocaleDateString("en-US", {
@@ -203,113 +294,161 @@ function displayWeather(data) {
 
         });
 
-    // Temperature
-    document.getElementById("temperature").textContent =
-        `${Math.round(data.main.temp)}°C`;
 
-    // Weather Icon
+    // Temperature
+
+    document.getElementById("temperature").textContent =
+        formatTemperature(data.main.temp);
+
+
+    // Feels like
+
+    document.getElementById("feelsLike").textContent =
+        formatTemperature(data.main.feels_like);
+
+
+    // Weather icon
+
     const iconCode = data.weather[0].icon;
 
-document.getElementById("weatherIcon").innerHTML = `
-    <img
-        src="https://openweathermap.org/img/wn/${iconCode}@2x.png"
-        alt="${data.weather[0].description}"
-    >
-`;
+    document.getElementById("weatherIcon").innerHTML = `
 
-    // Weather Description
+        <img
+            src="https://openweathermap.org/img/wn/${iconCode}@2x.png"
+            alt="${data.weather[0].description}"
+        >
+
+    `;
+
+
+    // Weather description
+
     document.getElementById("description").textContent =
         data.weather[0].description;
 
+
     // Humidity
+
     document.getElementById("humidity").textContent =
         `${data.main.humidity}%`;
 
-    // Wind Speed
+
+    // Wind speed
+
     document.getElementById("wind").textContent =
         `${data.wind.speed} m/s`;
 
-    // Atmospheric Pressure
+
+    // Atmospheric pressure
+
     document.getElementById("pressure").textContent =
         `${data.main.pressure} hPa`;
-    
-// Feels Like Temperature
-document.getElementById("feelsLike").textContent =
-    `${Math.round(data.main.feels_like)}°C`;
 
-// Convert Unix timestamp into local time
-function formatTime(timestamp, timezone) {
 
-    const date = new Date((timestamp + timezone) * 1000);
+    // Sunrise
 
-    return date.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "UTC"
-    });
-}
+    document.getElementById("sunrise").textContent =
+        formatTime(data.sys.sunrise, data.timezone);
 
-// Sunrise
-document.getElementById("sunrise").textContent =
-    formatTime(data.sys.sunrise, data.timezone);
 
-// Sunset
-document.getElementById("sunset").textContent =
-    formatTime(data.sys.sunset, data.timezone);
+    // Sunset
 
-// Visibility (meters to kilometers)
-document.getElementById("visibility").textContent =
-    `${(data.visibility / 1000).toFixed(1)} km`;
+    document.getElementById("sunset").textContent =
+        formatTime(data.sys.sunset, data.timezone);
+
+
+    // Visibility
+
+    document.getElementById("visibility").textContent =
+        `${(data.visibility / 1000).toFixed(1)} km`;
 
 }
+
+
+// ======================================
+// 10. DISPLAY HOURLY FORECAST
+// ======================================
 
 function displayHourlyForecast(data) {
 
-    const container = document.getElementById("hourlyForecast");
+    const container =
+        document.getElementById("hourlyForecast");
 
     container.innerHTML = "";
 
-    // Display next 8 forecast periods (24 hours)
+
+    // Next 24 hours (8 periods)
+
     const hourlyData = data.list.slice(0, 8);
+
 
     hourlyData.forEach(item => {
 
         const time = new Date(item.dt * 1000);
 
         const timeText = time.toLocaleTimeString("en-US", {
+
             hour: "numeric",
+
             minute: "2-digit"
+
         });
+
 
         const iconCode = item.weather[0].icon;
 
-        const temperature = Math.round(item.main.temp);
+        const temperature = formatTemperature(item.main.temp);
+
+
+        // Create card
 
         const card = document.createElement("div");
 
         card.className = "hourly-card";
 
-        card.innerHTML = `
-            <p>${timeText}</p>
 
-            <img
-                src="https://openweathermap.org/img/wn/${iconCode}@2x.png"
-                alt="${item.weather[0].description}"
-            >
+        const timeElement = document.createElement("p");
 
-            <h3>${temperature}°C</h3>
+        timeElement.textContent = timeText;
 
-            <p>${item.weather[0].description}</p>
-        `;
+
+        const icon = document.createElement("img");
+
+        icon.src =
+            `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+
+        icon.alt = item.weather[0].description;
+
+
+        const temp = document.createElement("h3");
+
+        temp.textContent = temperature;
+
+
+        const description = document.createElement("p");
+
+        description.textContent = item.weather[0].description;
+
+
+        // Add elements
+
+        card.append(
+            timeElement,
+            icon,
+            temp,
+            description
+        );
+
 
         container.appendChild(card);
 
     });
+
 }
 
 
 // ======================================
-// 7. DISPLAY 5-DAY FORECAST
+// 11. DISPLAY 5-DAY FORECAST
 // ======================================
 
 function displayForecast(data) {
@@ -319,9 +458,12 @@ function displayForecast(data) {
 
     forecastContainer.innerHTML = "";
 
+
     const dailyForecast = {};
 
+
     // Group forecast data by date
+
     data.list.forEach(item => {
 
         const date = item.dt_txt.split(" ")[0];
@@ -332,7 +474,9 @@ function displayForecast(data) {
 
         }
 
+
         // Select midday forecast
+
         const hour = item.dt_txt.split(" ")[1];
 
         if (hour === "12:00:00") {
@@ -345,10 +489,12 @@ function displayForecast(data) {
 
 
     // Get five days
+
     const days = Object.values(dailyForecast).slice(0, 5);
 
 
     // Create forecast cards
+
     days.forEach(day => {
 
         const date = new Date(day.dt * 1000);
@@ -358,15 +504,14 @@ function displayForecast(data) {
             { weekday: "short" }
         );
 
-        const icon = getWeatherIcon(
-            day.weather[0].main,
-            day.weather[0].icon
-        );
 
-        const temperature = Math.round(day.main.temp);
+        const iconCode = day.weather[0].icon;
+
+        const temperature = formatTemperature(day.main.temp);
 
 
         // Create card
+
         const card = document.createElement("div");
 
         card.className = "forecast-card";
@@ -377,9 +522,12 @@ function displayForecast(data) {
         title.textContent = dayName;
 
 
-        const iconElement = document.createElement("span");
+        const icon = document.createElement("img");
 
-        iconElement.textContent = icon;
+        icon.src =
+            `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+
+        icon.alt = day.weather[0].description;
 
 
         const description = document.createElement("p");
@@ -390,19 +538,21 @@ function displayForecast(data) {
 
         const temp = document.createElement("p");
 
-        temp.textContent = `${temperature}°C`;
+        temp.textContent = temperature;
 
 
         // Add elements to card
+
         card.append(
             title,
-            iconElement,
+            icon,
             description,
             temp
         );
 
 
         // Add card to page
+
         forecastContainer.appendChild(card);
 
     });
@@ -410,3 +560,33 @@ function displayForecast(data) {
 }
 
 
+// ======================================
+// 12. CELSIUS / FAHRENHEIT TOGGLE
+// ======================================
+
+function toggleTemperature() {
+
+    // Change temperature unit
+
+    currentUnit = currentUnit === "C" ? "F" : "C";
+
+
+    // Update button text
+
+    unitToggle.textContent =
+        currentUnit === "C" ? "°C / °F" : "°F / °C";
+
+
+    // Refresh weather information
+
+    if (lastWeatherData && lastForecastData) {
+
+        displayWeather(lastWeatherData);
+
+        displayHourlyForecast(lastForecastData);
+
+        displayForecast(lastForecastData);
+
+    }
+
+}

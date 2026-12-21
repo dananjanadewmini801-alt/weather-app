@@ -379,3 +379,17 @@ footer {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+#unitToggle {
+    padding: 14px 18px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    background: rgba(255,255,255,.1);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#unitToggle:hover {
+    background: rgba(255,255,255,.2);
+}
