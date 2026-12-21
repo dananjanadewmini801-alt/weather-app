@@ -68,13 +68,14 @@ async function searchWeather() {
     }
 
     // Show loading
-    loading.classList.remove("hidden");
+loading.classList.remove("hidden");
+loading.style.display = "block";
 
-    weatherContent.classList.add("hidden");
+weatherContent.classList.add("hidden");
 
-    message.textContent = "";
+message.textContent = "";
 
-    searchBtn.disabled = true;
+searchBtn.disabled = true;
 
     try {
 
@@ -139,11 +140,12 @@ async function searchWeather() {
 
     finally {
 
-        loading.classList.add("hidden");
+    loading.classList.add("hidden");
+    loading.style.display = "none";
 
-        searchBtn.disabled = false;
+    searchBtn.disabled = false;
 
-    }
+}
 
 }
 
@@ -204,11 +206,14 @@ function displayWeather(data) {
         `${Math.round(data.main.temp)}°C`;
 
     // Weather Icon
-    document.getElementById("weatherIcon").textContent =
-        getWeatherIcon(
-            data.weather[0].main,
-            data.weather[0].icon
-        );
+    const iconCode = data.weather[0].icon;
+
+document.getElementById("weatherIcon").innerHTML = `
+    <img
+        src="https://openweathermap.org/img/wn/${iconCode}@2x.png"
+        alt="${data.weather[0].description}"
+    >
+`;
 
     // Weather Description
     document.getElementById("description").textContent =
@@ -226,45 +231,6 @@ function displayWeather(data) {
     document.getElementById("pressure").textContent =
         `${data.main.pressure} hPa`;
 
-
-    // ==================================
-    // Dynamic Background
-    // ==================================
-
-    const condition = data.weather[0].main;
-
-    const isNight = data.weather[0].icon.endsWith("n");
-
-    if (isNight) {
-
-        document.body.style.background =
-            "linear-gradient(135deg, #141e30, #243b55)";
-
-    }
-
-    else if (
-        condition === "Rain" ||
-        condition === "Drizzle"
-    ) {
-
-        document.body.style.background =
-            "linear-gradient(135deg, #485563, #29323c)";
-
-    }
-
-    else if (condition === "Clouds") {
-
-        document.body.style.background =
-            "linear-gradient(135deg, #636e72, #2d3436)";
-
-    }
-
-    else {
-
-        document.body.style.background =
-            "linear-gradient(135deg, #74b9ff, #6c5ce7)";
-
-    }
 
 }
 
