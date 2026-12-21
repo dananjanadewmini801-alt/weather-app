@@ -296,3 +296,53 @@ footer {
         padding: 13px 16px;
     }
 }
+
+/* Hourly Forecast */
+
+.hourly-section {
+    margin: 35px 0;
+}
+
+.hourly-section h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.hourly-container {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    padding: 10px 5px 20px;
+}
+
+.hourly-card {
+    min-width: 125px;
+    padding: 20px 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px;
+    background: rgba(255,255,255,.07);
+    backdrop-filter: blur(15px);
+    transition: .3s;
+}
+
+.hourly-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255,255,255,.13);
+}
+
+.hourly-card img {
+    width: 65px;
+    height: 65px;
+}
+
+.hourly-card h3 {
+    font-size: 22px;
+    margin: 8px 0;
+}
+
+.hourly-card p {
+    color: #c2d0e8;
+    font-size: 13px;
+    text-transform: capitalize;
+}

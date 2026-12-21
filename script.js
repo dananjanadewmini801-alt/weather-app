@@ -124,7 +124,9 @@ searchBtn.disabled = true;
         // Display data
         displayWeather(weatherData);
 
-        displayForecast(forecastData);
+displayHourlyForecast(forecastData);
+
+displayForecast(forecastData);
 
         weatherContent.classList.remove("hidden");
 
@@ -232,6 +234,50 @@ document.getElementById("weatherIcon").innerHTML = `
         `${data.main.pressure} hPa`;
 
 
+}
+
+function displayHourlyForecast(data) {
+
+    const container = document.getElementById("hourlyForecast");
+
+    container.innerHTML = "";
+
+    // Display next 8 forecast periods (24 hours)
+    const hourlyData = data.list.slice(0, 8);
+
+    hourlyData.forEach(item => {
+
+        const time = new Date(item.dt * 1000);
+
+        const timeText = time.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+        });
+
+        const iconCode = item.weather[0].icon;
+
+        const temperature = Math.round(item.main.temp);
+
+        const card = document.createElement("div");
+
+        card.className = "hourly-card";
+
+        card.innerHTML = `
+            <p>${timeText}</p>
+
+            <img
+                src="https://openweathermap.org/img/wn/${iconCode}@2x.png"
+                alt="${item.weather[0].description}"
+            >
+
+            <h3>${temperature}°C</h3>
+
+            <p>${item.weather[0].description}</p>
+        `;
+
+        container.appendChild(card);
+
+    });
 }
 
 
