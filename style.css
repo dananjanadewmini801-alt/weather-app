@@ -393,3 +393,36 @@ footer {
 #unitToggle:hover {
     background: rgba(255,255,255,.2);
 }
+/* Weather Alerts */
+
+.alerts-section {
+    margin-top: 30px;
+}
+
+.alerts-section h2 {
+    margin-bottom: 15px;
+}
+
+.alerts-container {
+    display: grid;
+    gap: 12px;
+}
+
+.alert-card {
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border-left: 5px solid #38bdf8;
+}
+
+.alert-card.warning {
+    border-left-color: #f59e0b;
+}
+
+.alert-card.danger {
+    border-left-color: #ef4444;
+}
+
+.alert-card.success {
+    border-left-color: #22c55e;
+}

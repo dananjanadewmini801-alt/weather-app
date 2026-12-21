@@ -181,16 +181,17 @@ async function searchWeather() {
 
         // Display weather information
 
-        displayWeather(weatherData);
+       displayWeather(weatherData);
 
-        displayHourlyForecast(forecastData);
+displayHourlyForecast(forecastData);
 
-        displayForecast(forecastData);
+displayForecast(forecastData);
+
+displayWeatherAlerts(weatherData);
 
 
-        // Show weather content
-
-        weatherContent.classList.remove("hidden");
+// Show weather content
+weatherContent.classList.remove("hidden");
 
     }
 
@@ -588,5 +589,84 @@ function toggleTemperature() {
         displayForecast(lastForecastData);
 
     }
-
 }
+
+function displayWeatherAlerts(data) {
+
+    const alertsContainer =
+        document.getElementById("weatherAlerts");
+
+    alertsContainer.innerHTML = "";
+
+    const condition = data.weather[0].main;
+    const description = data.weather[0].description;
+    const temperature = data.main.temp;
+
+    let alerts = [];
+
+    if (condition === "Thunderstorm") {
+        alerts.push({
+            type: "danger",
+            title: "Thunderstorm Alert",
+            message: "Thunderstorm conditions detected. Stay indoors if possible."
+        });
+    }
+
+    if (condition === "Rain" && data.rain) {
+        alerts.push({
+            type: "warning",
+            title: "Rain Warning",
+            message: "Rain is currently reported. Carry an umbrella."
+        });
+    }
+
+    if (condition === "Snow") {
+        alerts.push({
+            type: "warning",
+            title: "Snow Alert",
+            message: "Snow conditions are reported."
+        });
+    }
+
+    if (temperature >= 35) {
+        alerts.push({
+            type: "warning",
+            title: "High Temperature",
+            message: "High temperatures reported. Stay hydrated and avoid prolonged heat exposure."
+        });
+    }
+
+    if (temperature <= 5) {
+        alerts.push({
+            type: "warning",
+            title: "Low Temperature",
+            message: "Cold conditions reported. Dress warmly."
+        });
+    }
+
+    if (alerts.length === 0) {
+        alerts.push({
+            type: "success",
+            title: "Weather Conditions Normal",
+            message: `Current condition: ${description}`
+        });
+    }
+
+    alerts.forEach(alert => {
+
+        const card = document.createElement("div");
+
+        card.className = `alert-card ${alert.type}`;
+
+        card.innerHTML = `
+            <h3>${alert.title}</h3>
+            <p>${alert.message}</p>
+        `;
+
+        alertsContainer.appendChild(card);
+
+    });
+}
+
+
+
