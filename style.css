@@ -115,13 +115,41 @@ body {
 
 /* Left Charcoal Sidebar */
 .sidebar {
-    width: 215px;
-    background: linear-gradient(180deg, #1E1E1C 0%, #161614 100%);
-    padding: 38px 0;
+    width: 225px;
+    background: #1E1E1C;
+    padding: 28px 14px;
     display: flex;
     flex-direction: column;
+    gap: 28px;
     flex-shrink: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    border-right: 1px solid rgba(216, 203, 179, 0.1);
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 12px;
+}
+
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #2F6BFF;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(47, 107, 255, 0.35);
+    flex-shrink: 0;
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: #F5EFE4;
 }
 
 .nav-menu {
@@ -133,60 +161,47 @@ body {
 .nav-item {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 13px;
     width: 100%;
-    padding: 13px 26px;
+    padding: 12px 16px;
     border: none;
+    border-radius: 12px;
     background: transparent;
-    color: rgba(250, 247, 242, 0.62);
+    color: rgba(216, 203, 179, 0.68);
     font-family: inherit;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
     text-align: left;
-    position: relative;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.nav-icon {
-    font-size: 16px;
-    filter: grayscale(100%) brightness(1.3);
-    opacity: 0.75;
-    transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+.nav-svg {
+    flex-shrink: 0;
+    opacity: 0.78;
+    transition: transform 0.22s ease, opacity 0.22s ease;
 }
 
 .nav-item:hover {
-    color: #faf7f2;
-    background: rgba(255, 255, 255, 0.05);
-    padding-left: 30px;
+    color: #F5EFE4;
+    background: rgba(216, 203, 179, 0.08);
+    transform: translateX(3px);
 }
 
-.nav-item:hover .nav-icon {
+.nav-item:hover .nav-svg {
     opacity: 1;
-    transform: scale(1.1);
 }
 
 .nav-item.active {
     color: #ffffff;
     font-weight: 600;
-    background: linear-gradient(90deg, rgba(37, 99, 235, 0.24) 0%, rgba(37, 99, 235, 0.02) 100%);
+    background: #2F6BFF;
+    box-shadow: 0 8px 20px rgba(47, 107, 255, 0.3);
 }
 
-.nav-item.active .nav-icon {
-    filter: grayscale(0%) brightness(1.1);
+.nav-item.active .nav-svg {
     opacity: 1;
-}
-
-.nav-item.active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 8px;
-    bottom: 8px;
-    width: 4px;
-    border-radius: 0 4px 4px 0;
-    background: var(--blue-light);
-    box-shadow: 0 0 12px var(--blue-light);
+    transform: scale(1.05);
 }
 
 /* Right Side of Sidebar */
@@ -926,5 +941,184 @@ body {
 
     .sun-card {
         grid-column: span 2;
+    }
+}
+
+/* ======================================
+   SIDEBAR ANIMATIONS
+====================================== */
+
+/* Sidebar slides in from left */
+@keyframes sidebarSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.sidebar {
+    animation: sidebarSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Brand logo pop + soft glow pulse */
+@keyframes logoPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.5) rotate(-20deg);
+    }
+
+    70% {
+        transform: scale(1.12) rotate(4deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes logoGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 6px 16px rgba(47, 107, 255, 0.35);
+    }
+
+    50% {
+        box-shadow: 0 6px 26px rgba(47, 107, 255, 0.65);
+    }
+}
+
+.brand-logo {
+    animation:
+        logoPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both,
+        logoGlow 3s ease-in-out 0.8s infinite;
+}
+
+.brand-logo svg {
+    animation: gentleFloat 3.5s ease-in-out infinite;
+}
+
+.brand-name {
+    animation: fadeSlideUp 0.5s ease 0.25s both;
+}
+
+/* Nav items appear one by one */
+@keyframes navItemIn {
+    from {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.nav-item {
+    position: relative;
+    overflow: hidden;
+    animation: navItemIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nav-item:nth-child(1) {
+    animation-delay: 0.20s;
+}
+
+.nav-item:nth-child(2) {
+    animation-delay: 0.27s;
+}
+
+.nav-item:nth-child(3) {
+    animation-delay: 0.34s;
+}
+
+.nav-item:nth-child(4) {
+    animation-delay: 0.41s;
+}
+
+.nav-item:nth-child(5) {
+    animation-delay: 0.48s;
+}
+
+.nav-item:nth-child(6) {
+    animation-delay: 0.55s;
+}
+
+/* Shine sweep across active item */
+@keyframes shineSweep {
+    0% {
+        left: -60%;
+    }
+
+    60%,
+    100% {
+        left: 130%;
+    }
+}
+
+.nav-item.active::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(120deg,
+            transparent,
+            rgba(255, 255, 255, 0.28),
+            transparent);
+    animation: shineSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* Icon wiggle on hover */
+@keyframes iconWiggle {
+
+    0%,
+    100% {
+        transform: rotate(0) scale(1.1);
+    }
+
+    25% {
+        transform: rotate(-10deg) scale(1.1);
+    }
+
+    75% {
+        transform: rotate(10deg) scale(1.1);
+    }
+}
+
+.nav-item:hover .nav-svg {
+    animation: iconWiggle 0.45s ease;
+}
+
+/* Settings gear spins on hover */
+.nav-item[data-section="settings"]:hover .nav-svg {
+    animation: none;
+    transform: rotate(90deg);
+    transition: transform 0.45s ease;
+}
+
+/* Click press feedback */
+.nav-item:active {
+    transform: scale(0.97);
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
