@@ -725,7 +725,160 @@ function displayWeatherEffects(data) {
     }
 
 }
+// ======================================
+// 15. GPS LOCATION, SAVED CITIES & SIDEBAR
+// ======================================
 
+const gpsBtn = document.getElementById("gpsBtn");
+const addCityBtn = document.getElementById("addCityBtn");
+
+// Fetch weather by coordinates (GPS)
+async function fetchWeatherByCoords(lat, lon) {
+    loading.classList.remove("hidden");
+    loading.style.display = "block";
+    weatherContent.classList.add("hidden");
+    message.textContent = "";
+
+    try {
+        const [weatherResponse, forecastResponse] = await Promise.all([
+            fetch(`${CURRENT_URL}?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`),
+            fetch(`${FORECAST_URL}?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`)
+        ]);
+
+        if (!weatherResponse.ok || !forecastResponse.ok) {
+            throw new Error("Unable to fetch weather for your location.");
+        }
+
+        const weatherData = await weatherResponse.json();
+        const forecastData = await forecastResponse.json();
+
+        lastWeatherData = weatherData;
+        lastForecastData = forecastData;
+
+        displayWeather(weatherData);
+        displayHourlyForecast(forecastData);
+        displayForecast(forecastData);
+        displayChanceOfRain(forecastData);
+        displayWeatherAlerts(weatherData);
+        displayWeatherEffects(weatherData);
+
+        weatherContent.classList.remove("hidden");
+    } catch (error) {
+        message.textContent = error.message;
+    } finally {
+        loading.classList.add("hidden");
+        loading.style.display = "none";
+    }
+}
+
+if (gpsBtn) {
+    gpsBtn.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+            message.textContent = "Geolocation is not supported by your browser.";
+            return;
+        }
+
+        message.textContent = "Detecting your location...";
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
+            },
+            () => {
+                message.textContent = "Location permission denied. Please search a city manually.";
+            }
+        );
+    });
+}
+
+// Saved Cities (localStorage)
+function getSavedCities() {
+    return JSON.parse(localStorage.getItem("savedCities") || "[]");
+}
+
+function renderSavedCities() {
+    const mainPanel = document.querySelector(".main-panel");
+    const heroRow = document.querySelector(".hero-row");
+    if (!mainPanel || !heroRow) return;
+
+    let container = document.getElementById("savedCities");
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "savedCities";
+        container.className = "saved-cities";
+        mainPanel.insertBefore(container, heroRow);
+    }
+
+    const cities = getSavedCities();
+    container.innerHTML = "";
+
+    cities.forEach(city => {
+        const pill = document.createElement("div");
+        pill.className = "saved-city-pill";
+        pill.innerHTML = `
+            <span>${city}</span>
+            <span class="remove-city" title="Remove">×</span>
+        `;
+
+        pill.addEventListener("click", e => {
+            if (e.target.classList.contains("remove-city")) {
+                const updated = getSavedCities().filter(c => c !== city);
+                localStorage.setItem("savedCities", JSON.stringify(updated));
+                renderSavedCities();
+                return;
+            }
+            cityInput.value = city;
+            searchWeather();
+        });
+
+        container.appendChild(pill);
+    });
+}
+
+if (addCityBtn) {
+    addCityBtn.addEventListener("click", () => {
+        const city = prompt("Enter a city name to save:");
+        if (!city || !city.trim()) return;
+
+        const cleanCity = city.trim();
+        const cities = getSavedCities();
+
+        if (!cities.some(c => c.toLowerCase() === cleanCity.toLowerCase())) {
+            cities.push(cleanCity);
+            localStorage.setItem("savedCities", JSON.stringify(cities));
+            renderSavedCities();
+        }
+
+        cityInput.value = cleanCity;
+        searchWeather();
+    });
+}
+
+// Sidebar Navigation Active State + Smooth Scroll
+document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+        btn.classList.add("active");
+
+        const section = btn.dataset.section;
+        if (section === "home") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (section === "forecast") {
+            document.querySelector(".forecast-section")?.scrollIntoView({ behavior: "smooth" });
+        } else if (section === "locations") {
+            cityInput.focus();
+        } else if (section === "analytics") {
+            document.querySelector(".hourly-section")?.scrollIntoView({ behavior: "smooth" });
+        }
+    });
+});
+
+// Auto-load default city on startup
+window.addEventListener("DOMContentLoaded", () => {
+    renderSavedCities();
+    const saved = getSavedCities();
+    cityInput.value = saved[0] || "Colombo";
+    searchWeather();
+});
 
 
 
