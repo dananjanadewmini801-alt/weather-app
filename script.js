@@ -51,7 +51,7 @@ const unitToggle =
 
 searchBtn.addEventListener("click", searchWeather);
 
-cityInput.addEventListener("keydown", function(event) {
+cityInput.addEventListener("keydown", function (event) {
 
     if (event.key === "Enter") {
         searchWeather();
@@ -181,19 +181,21 @@ async function searchWeather() {
 
         // Display weather information
 
-       displayWeather(weatherData);
+        displayWeather(weatherData);
 
-displayHourlyForecast(forecastData);
+        displayHourlyForecast(forecastData);
 
-displayForecast(forecastData);
+        displayForecast(forecastData);
 
-displayWeatherAlerts(weatherData);
+        displayWeatherAlerts(weatherData);
 
-displayWeatherEffects(weatherData);
+        displayWeatherEffects(weatherData);
+
+        displayChanceOfRain(forecastData);
 
 
-// Show weather content
-weatherContent.classList.remove("hidden");
+        // Show weather content
+        weatherContent.classList.remove("hidden");
 
     }
 
@@ -454,115 +456,107 @@ function displayHourlyForecast(data) {
 // 11. DISPLAY 5-DAY FORECAST
 // ======================================
 
-function displayForecast(data) {
+function displayChanceOfRain(data) {
+    const rainContainer = document.getElementById("chanceOfRain");
+    if (!rainContainer) return;
 
-    const forecastContainer =
-        document.getElementById("forecast");
+    rainContainer.innerHTML = "";
+    const slots = data.list.slice(0, 7);
 
-    forecastContainer.innerHTML = "";
-
-
-    const dailyForecast = {};
-
-
-    // Group forecast data by date
-
-    data.list.forEach(item => {
-
-        const date = item.dt_txt.split(" ")[0];
-
-        if (!dailyForecast[date]) {
-
-            dailyForecast[date] = item;
-
+    // Find peak rain probability
+    let maxPop = 0;
+    slots.forEach(item => {
+        if ((item.pop || 0) > maxPop) {
+            maxPop = item.pop || 0;
         }
-
-
-        // Select midday forecast
-
-        const hour = item.dt_txt.split(" ")[1];
-
-        if (hour === "12:00:00") {
-
-            dailyForecast[date] = item;
-
-        }
-
     });
 
+    slots.forEach(item => {
+        const date = new Date(item.dt * 1000);
+        const timeLabel = date
+            .toLocaleTimeString("en-US", { hour: "2-digit", hour12: true })
+            .toLowerCase();
 
-    // Get five days
+        const popPercent = Math.round((item.pop || 0) * 100);
+        // Keep a subtle visible bar even when 0% so the chart looks balanced
+        const barWidth = Math.max(popPercent, 10);
+        const isPeak = maxPop > 0 && (item.pop || 0) === maxPop;
 
-    const days = Object.values(dailyForecast).slice(0, 5);
+        const row = document.createElement("div");
+        row.className = "rain-row";
+        row.innerHTML = `
+            <span class="rain-time">${timeLabel}</span>
+            <div class="rain-track" title="${popPercent}% chance of rain">
+                <div class="rain-fill ${isPeak ? "peak" : ""}" style="width: ${barWidth}%"></div>
+            </div>
+        `;
 
-
-    // Create forecast cards
-
-    days.forEach(day => {
-
-        const date = new Date(day.dt * 1000);
-
-        const dayName = date.toLocaleDateString(
-            "en-US",
-            { weekday: "short" }
-        );
-
-
-        const iconCode = day.weather[0].icon;
-
-        const temperature = formatTemperature(day.main.temp);
-
-
-        // Create card
-
-        const card = document.createElement("div");
-
-        card.className = "forecast-card";
-
-
-        const title = document.createElement("h3");
-
-        title.textContent = dayName;
-
-
-        const icon = document.createElement("img");
-
-        icon.src =
-            `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
-
-        icon.alt = day.weather[0].description;
-
-
-        const description = document.createElement("p");
-
-        description.textContent =
-            day.weather[0].description;
-
-
-        const temp = document.createElement("p");
-
-        temp.textContent = temperature;
-
-
-        // Add elements to card
-
-        card.append(
-            title,
-            icon,
-            description,
-            temp
-        );
-
-
-        // Add card to page
-
-        forecastContainer.appendChild(card);
-
+        rainContainer.appendChild(row);
     });
-
 }
 
+function displayForecast(data) {
+    const forecastContainer = document.getElementById("forecast");
+    forecastContainer.innerHTML = "";
 
+    const dailyMap = {};
+
+    data.list.forEach(item => {
+        const dateKey = item.dt_txt.split(" ")[0];
+        if (!dailyMap[dateKey]) {
+            dailyMap[dateKey] = {
+                dt: item.dt,
+                min: item.main.temp_min,
+                max: item.main.temp_max,
+                icon: item.weather[0].icon,
+                description: item.weather[0].main
+            };
+        } else {
+            dailyMap[dateKey].min = Math.min(dailyMap[dateKey].min, item.main.temp_min);
+            dailyMap[dateKey].max = Math.max(dailyMap[dateKey].max, item.main.temp_max);
+            if (item.dt_txt.includes("12:00:00")) {
+                dailyMap[dateKey].icon = item.weather[0].icon;
+                dailyMap[dateKey].description = item.weather[0].main;
+            }
+        }
+    });
+
+    const days = Object.values(dailyMap).slice(0, 3);
+
+    days.forEach((day, index) => {
+        const date = new Date(day.dt * 1000);
+        const dayName = date.toLocaleDateString("en-US", { weekday: "long" });
+        const maxTemp = Math.round(convertTemperature(day.max));
+        const minTemp = Math.round(convertTemperature(day.min));
+
+        const card = document.createElement("div");
+        card.className = "forecast-card";
+
+        const tempPill = `
+            <div class="forecast-temp-pill">
+                <span>↑ ${maxTemp}°</span>
+                <span>↓ ${minTemp}°</span>
+            </div>
+        `;
+
+        const infoBlock = `
+            <div class="forecast-info">
+                <img src="https://openweathermap.org/img/wn/${day.icon}@2x.png" alt="${day.description}">
+                <div>
+                    <div class="forecast-day">${dayName}</div>
+                    <div class="forecast-desc">${day.description}</div>
+                </div>
+            </div>
+        `;
+
+        // Alternate sides just like the design
+        card.innerHTML = index % 2 === 0
+            ? tempPill + infoBlock
+            : infoBlock + tempPill;
+
+        forecastContainer.appendChild(card);
+    });
+}
 // ======================================
 // 12. CELSIUS / FAHRENHEIT TOGGLE
 // ======================================
