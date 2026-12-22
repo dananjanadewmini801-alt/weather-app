@@ -562,3 +562,30 @@ body.weather-clear #weatherEffects {
         opacity: 1;
     }
 }
+/* Moving Cloud Effect */
+
+body.weather-clouds #weatherEffects {
+    background:
+        radial-gradient(
+            ellipse at 20% 25%,
+            rgba(180, 200, 220, 0.16),
+            transparent 40%
+        ),
+        radial-gradient(
+            ellipse at 80% 60%,
+            rgba(160, 180, 210, 0.12),
+            transparent 45%
+        );
+
+    animation: cloudMove 8s ease-in-out infinite alternate;
+}
+
+@keyframes cloudMove {
+    from {
+        background-position: 0% 0%, 100% 100%;
+    }
+
+    to {
+        background-position: 100% 0%, 0% 100%;
+    }
+}
