@@ -13,28 +13,7 @@ A modern, interactive, and responsive weather dashboard that provides real-time 
   <img src="https://img.shields.io/badge/OpenWeatherMap-API-orange?style=for-the-badge" />
 </p>
 
-**Built with ❤️ by [Dananjana Dewmini](https://github.com/dananjanadewmini801-alt)**
-
 </div>
-
----
-
-## 📖 Table of Contents
-
-- [Project Overview](#-project-overview)
-- [Key Features](#-key-features)
-- [Technology Stack](#-technology-stack)
-- [Dashboard Interface](#-dashboard-interface)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-- [API Integration](#-api-integration)
-- [How to Use](#-how-to-use)
-- [Future Improvements](#-future-improvements)
-- [Contributing](#-contributing)
-- [Developer](#-developer)
-- [License](#-license)
-
----
 
 ## 🌦️ Project Overview
 
