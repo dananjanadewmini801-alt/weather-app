@@ -1,15 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --navy-dark: #161945;
-    --purple-accent: #8e82f6;
-    --purple-soft: #f2f0fe;
-    --bg-outer: linear-gradient(135deg, #25285b 0%, #9b92f3 100%);
-    --bg-surface: #ffffff;
-    --bg-muted: #f5f6fa;
-    --border-light: #ebedf5;
-    --text-dark: #171a3b;
-    --text-muted: #7c829d;
+    --charcoal-dark: #1f2428;
+    --charcoal-mid: #2c3238;
+    --sand-bg: #faf7f2;
+    --sand-muted: #f2ece1;
+    --sand-panel: #f6f1e7;
+    --sand-border: #e3dacb;
+    --blue-primary: #2563eb;
+    --blue-hover: #1d4ed8;
+    --blue-soft: #dbeafe;
+    --blue-light: #60a5fa;
+    --bg-outer: linear-gradient(135deg, #23272b 0%, #c8b89d 100%);
+    --text-dark: #1e2226;
+    --text-muted: #6b727a;
 }
 
 * {
@@ -38,19 +42,19 @@ body {
     width: 100%;
     max-width: 1240px;
     min-height: 88vh;
-    background: var(--bg-surface);
+    background: var(--sand-bg);
     border-radius: 28px;
     display: flex;
     overflow: hidden;
-    box-shadow: 0 30px 70px rgba(17, 20, 56, 0.3);
+    box-shadow: 0 30px 70px rgba(20, 22, 25, 0.35);
     position: relative;
     z-index: 1;
 }
 
-/* Left Navy Sidebar */
+/* Left Charcoal Sidebar */
 .sidebar {
     width: 210px;
-    background: var(--navy-dark);
+    background: var(--charcoal-dark);
     padding: 42px 0;
     display: flex;
     flex-direction: column;
@@ -71,7 +75,7 @@ body {
     padding: 14px 26px;
     border: none;
     background: transparent;
-    color: rgba(255, 255, 255, 0.68);
+    color: rgba(250, 247, 242, 0.68);
     font-family: inherit;
     font-size: 14.5px;
     font-weight: 500;
@@ -82,14 +86,14 @@ body {
 }
 
 .nav-item:hover {
-    color: #ffffff;
+    color: #faf7f2;
     background: rgba(255, 255, 255, 0.06);
 }
 
 .nav-item.active {
     color: #ffffff;
     font-weight: 600;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.28), rgba(37, 99, 235, 0.05));
 }
 
 .nav-item.active::before {
@@ -100,7 +104,7 @@ body {
     bottom: 8px;
     width: 4px;
     border-radius: 0 4px 4px 0;
-    background: #ffffff;
+    background: var(--blue-light);
 }
 
 /* Right Side of Sidebar */
@@ -109,7 +113,7 @@ body {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: var(--bg-surface);
+    background: var(--sand-bg);
 }
 
 /* Top Bar */
@@ -125,17 +129,17 @@ body {
     display: flex;
     align-items: center;
     width: 100%;
-    max-width: 340px;
-    background: var(--bg-muted);
-    border: 1px solid var(--border-light);
+    max-width: 360px;
+    background: var(--sand-muted);
+    border: 1px solid var(--sand-border);
     border-radius: 12px;
-    padding: 4px 12px;
+    padding: 4px 6px 4px 14px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search-box:focus-within {
-    border-color: var(--purple-accent);
-    box-shadow: 0 0 0 3px rgba(142, 130, 246, 0.15);
+    border-color: var(--blue-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 .search-box input {
@@ -151,45 +155,45 @@ body {
 }
 
 .search-box input::placeholder {
-    color: #a1a6bd;
+    color: #8c877e;
 }
 
 #searchBtn {
     border: none;
-    background: transparent;
-    font-size: 16px;
+    background: var(--blue-primary);
+    color: #ffffff;
+    font-size: 15px;
     cursor: pointer;
-    padding: 6px;
-    border-radius: 8px;
-    transition: background 0.2s;
+    padding: 8px 14px;
+    border-radius: 9px;
+    transition: background 0.2s ease, transform 0.15s ease;
 }
 
 #searchBtn:hover {
-    background: rgba(0, 0, 0, 0.05);
+    background: var(--blue-hover);
 }
 
 .pill-btn {
-    padding: 9px 16px;
+    padding: 10px 18px;
     border-radius: 10px;
-    border: 1px solid var(--border-light);
-    background: var(--bg-muted);
-    color: var(--text-dark);
+    border: none;
+    background: var(--blue-primary);
+    color: #ffffff;
     font-family: inherit;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, transform 0.15s ease;
 }
 
 .pill-btn:hover {
-    background: var(--purple-accent);
-    color: #ffffff;
-    border-color: var(--purple-accent);
+    background: var(--blue-hover);
+    transform: translateY(-1px);
 }
 
 #message {
     padding: 0 32px;
-    color: #e11d48;
+    color: #dc2626;
     font-size: 13.5px;
     font-weight: 600;
 }
@@ -198,13 +202,13 @@ body {
     margin: 24px 32px;
     padding: 40px;
     text-align: center;
-    background: var(--bg-muted);
+    background: var(--sand-muted);
     border-radius: 20px;
     color: var(--text-muted);
     font-weight: 600;
 }
 
-/* Dashboard 2-Column Content (Center + Right) */
+/* Dashboard 2-Column Content */
 .dashboard-grid {
     display: grid;
     grid-template-columns: 1fr 330px;
@@ -218,8 +222,8 @@ body {
 
 .right-panel {
     padding: 12px 26px 32px;
-    border-left: 1px solid var(--border-light);
-    background: #fcfcfe;
+    border-left: 1px solid var(--sand-border);
+    background: var(--sand-panel);
     display: flex;
     flex-direction: column;
     gap: 28px;
@@ -250,21 +254,59 @@ body {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    border: 1px solid var(--border-light);
-    background: var(--bg-surface);
-    color: var(--navy-dark);
+    border: none;
+    background: var(--blue-primary);
+    color: #ffffff;
     font-size: 18px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, transform 0.15s ease;
 }
 
 .gps-btn:hover {
-    background: var(--purple-soft);
-    border-color: var(--purple-accent);
-    color: var(--purple-accent);
+    background: var(--blue-hover);
+    transform: scale(1.05);
+}
+
+/* Saved Cities Bar */
+.saved-cities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.saved-city-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--sand-muted);
+    border: 1px solid var(--sand-border);
+    color: var(--text-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.saved-city-pill:hover {
+    background: var(--blue-primary);
+    border-color: var(--blue-primary);
+    color: #ffffff;
+}
+
+.remove-city {
+    font-size: 14px;
+    line-height: 1;
+    opacity: 0.7;
+}
+
+.remove-city:hover {
+    opacity: 1;
 }
 
 /* Hero Row */
@@ -281,14 +323,14 @@ body {
     padding: 22px 24px;
     border-radius: 20px;
     background:
-        linear-gradient(180deg, rgba(22, 25, 69, 0.35) 0%, rgba(22, 25, 69, 0.55) 100%),
+        linear-gradient(180deg, rgba(31, 36, 40, 0.4) 0%, rgba(31, 36, 40, 0.65) 100%),
         url('https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;
     color: #ffffff;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 16px;
-    box-shadow: 0 14px 30px rgba(22, 25, 69, 0.14);
+    box-shadow: 0 14px 30px rgba(31, 36, 40, 0.18);
 }
 
 .hero-left {
@@ -337,9 +379,9 @@ body {
 .add-city-card {
     min-height: 200px;
     border-radius: 20px;
-    border: 1.5px dashed #dcdfec;
-    background: #f5f6fa;
-    color: var(--text-muted);
+    border: 1.5px dashed #cfc5b4;
+    background: var(--sand-muted);
+    color: var(--text-dark);
     font-family: inherit;
     font-size: 13.5px;
     font-weight: 600;
@@ -353,9 +395,9 @@ body {
 }
 
 .add-city-card:hover {
-    background: var(--purple-soft);
-    border-color: var(--purple-accent);
-    color: var(--navy-dark);
+    background: var(--blue-primary);
+    border-color: var(--blue-primary);
+    color: #ffffff;
 }
 
 .add-plus {
@@ -382,8 +424,8 @@ body {
 .detail-card {
     padding: 16px 14px;
     border-radius: 14px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-light);
+    background: #ffffff;
+    border: 1px solid var(--sand-border);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -419,7 +461,7 @@ body {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #aba0f9;
+    background: var(--blue-primary);
     color: #ffffff;
     font-size: 12px;
     font-weight: 700;
@@ -447,7 +489,8 @@ body {
     align-items: center;
     padding: 10px 14px;
     border-radius: 12px;
-    background: var(--bg-muted);
+    background: var(--sand-muted);
+    border: 1px solid var(--sand-border);
     font-size: 12.5px;
     color: var(--text-muted);
 }
@@ -457,7 +500,6 @@ body {
     font-weight: 700;
 }
 
-/* Hourly */
 /* Today / Week Temperature Curve */
 .chart-tabs {
     display: flex;
@@ -479,13 +521,13 @@ body {
 }
 
 .chart-tab.active {
-    color: var(--text-dark);
+    color: var(--blue-primary);
     font-weight: 700;
 }
 
 .temp-chart-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-light);
+    background: #ffffff;
+    border: 1px solid var(--sand-border);
     border-radius: 18px;
     padding: 16px 14px 10px;
     overflow-x: auto;
@@ -496,21 +538,6 @@ body {
     min-width: 520px;
     height: auto;
     display: block;
-}
-
-.hourly-card img {
-    width: 44px;
-    height: 44px;
-}
-
-.hourly-card h3 {
-    font-size: 16px;
-    margin: 4px 0;
-}
-
-.hourly-card p {
-    font-size: 12px;
-    color: var(--text-muted);
 }
 
 /* Chance of Rain */
@@ -562,13 +589,13 @@ body {
 .rain-fill {
     height: 100%;
     border-radius: 999px;
-    background: #a498f8;
+    background: var(--blue-light);
     min-width: 12px;
     transition: width 0.4s ease;
 }
 
 .rain-fill.peak {
-    background: var(--navy-dark);
+    background: var(--charcoal-dark);
 }
 
 .rain-scale {
@@ -593,13 +620,13 @@ body {
     grid-template-columns: 1fr 1fr;
     border-radius: 16px;
     overflow: hidden;
-    background: #f5f6fa;
-    border: 1px solid var(--border-light);
+    background: #ffffff;
+    border: 1px solid var(--sand-border);
     min-height: 68px;
 }
 
 .forecast-temp-pill {
-    background: #9f94f7;
+    background: var(--blue-primary);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -616,7 +643,7 @@ body {
     justify-content: center;
     gap: 10px;
     padding: 10px 12px;
-    background: #f5f6fa;
+    background: #ffffff;
 }
 
 .forecast-info img {
@@ -647,8 +674,9 @@ body {
 .alert-card {
     padding: 12px 14px;
     border-radius: 12px;
-    background: var(--bg-muted);
-    border-left: 4px solid var(--purple-accent);
+    background: #ffffff;
+    border: 1px solid var(--sand-border);
+    border-left: 4px solid var(--blue-primary);
     font-size: 12.5px;
 }
 
@@ -660,7 +688,7 @@ body {
 
     .right-panel {
         border-left: none;
-        border-top: 1px solid var(--border-light);
+        border-top: 1px solid var(--sand-border);
     }
 }
 
@@ -709,42 +737,4 @@ body {
     .sun-card {
         grid-column: span 2;
     }
-}
-
-/* Saved Cities Bar */
-.saved-cities {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
-}
-
-.saved-city-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--purple-soft);
-    border: 1px solid rgba(142, 130, 246, 0.3);
-    color: var(--navy-dark);
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.saved-city-pill:hover {
-    background: var(--purple-accent);
-    color: #ffffff;
-}
-
-.remove-city {
-    font-size: 14px;
-    line-height: 1;
-    opacity: 0.7;
-}
-
-.remove-city:hover {
-    opacity: 1;
 }
