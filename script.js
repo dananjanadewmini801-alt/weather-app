@@ -189,6 +189,8 @@ displayForecast(forecastData);
 
 displayWeatherAlerts(weatherData);
 
+displayWeatherEffects(weatherData);
+
 
 // Show weather content
 weatherContent.classList.remove("hidden");
@@ -667,6 +669,49 @@ function displayWeatherAlerts(data) {
 
     });
 }
+
+// ======================================
+// WEATHER ANIMATION EFFECTS
+// ======================================
+
+function displayWeatherEffects(data) {
+
+    // Remove previous weather effects
+    document.body.classList.remove(
+        "weather-rain",
+        "weather-snow",
+        "weather-clear",
+        "weather-clouds"
+    );
+
+    const condition = data.weather[0].main;
+
+    // Rain animation
+    if (
+        condition === "Rain" ||
+        condition === "Drizzle" ||
+        condition === "Thunderstorm"
+    ) {
+        document.body.classList.add("weather-rain");
+    }
+
+    // Snow animation
+    else if (condition === "Snow") {
+        document.body.classList.add("weather-snow");
+    }
+
+    // Sunny animation
+    else if (condition === "Clear") {
+        document.body.classList.add("weather-clear");
+    }
+
+    // Cloud animation
+    else if (condition === "Clouds") {
+        document.body.classList.add("weather-clouds");
+    }
+
+}
+
 
 
 
