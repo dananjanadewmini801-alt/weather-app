@@ -139,8 +139,11 @@
                     </section>
 
                     <section class="hourly-section">
-                        <h2 class="section-title">Today</h2>
-                        <div id="hourlyForecast" class="hourly-container"></div>
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-chart="today" type="button">Today</button>
+                            <button class="chart-tab" data-chart="week" type="button">Week</button>
+                        </div>
+                        <div id="hourlyForecast" class="temp-chart-card"></div>
                     </section>
                 </div>
 

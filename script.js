@@ -374,81 +374,101 @@ function displayWeather(data) {
 // 10. DISPLAY HOURLY FORECAST
 // ======================================
 
-function displayHourlyForecast(data) {
+let currentChartMode = "today";
 
-    const container =
-        document.getElementById("hourlyForecast");
+document.querySelectorAll(".chart-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".chart-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentChartMode = tab.dataset.chart;
+
+        if (lastForecastData) {
+            displayHourlyForecast(lastForecastData);
+        }
+    });
+});
+
+function displayHourlyForecast(data) {
+    const container = document.getElementById("hourlyForecast");
+    if (!container) return;
 
     container.innerHTML = "";
 
+    let pointsData = [];
 
-    // Next 24 hours (8 periods)
-
-    const hourlyData = data.list.slice(0, 8);
-
-
-    hourlyData.forEach(item => {
-
-        const time = new Date(item.dt * 1000);
-
-        const timeText = time.toLocaleTimeString("en-US", {
-
-            hour: "numeric",
-
-            minute: "2-digit"
-
+    if (currentChartMode === "week") {
+        const dailyMap = {};
+        data.list.forEach(item => {
+            const dateKey = item.dt_txt.split(" ")[0];
+            if (!dailyMap[dateKey] || item.dt_txt.includes("12:00:00")) {
+                dailyMap[dateKey] = item;
+            }
         });
 
+        pointsData = Object.values(dailyMap).slice(0, 5).map(item => ({
+            label: new Date(item.dt * 1000).toLocaleDateString("en-US", { weekday: "short" }),
+            temp: Math.round(convertTemperature(item.main.temp))
+        }));
+    } else {
+        pointsData = data.list.slice(0, 8).map(item => ({
+            label: new Date(item.dt * 1000)
+                .toLocaleTimeString("en-US", { hour: "2-digit", hour12: true })
+                .toLowerCase(),
+            temp: Math.round(convertTemperature(item.main.temp))
+        }));
+    }
 
-        const iconCode = item.weather[0].icon;
+    if (pointsData.length < 2) return;
 
-        const temperature = formatTemperature(item.main.temp);
+    const width = 640;
+    const height = 155;
+    const padX = 34;
+    const padTop = 34;
+    const padBottom = 32;
 
+    const temps = pointsData.map(p => p.temp);
+    const minTemp = Math.min(...temps);
+    const maxTemp = Math.max(...temps);
+    const range = Math.max(maxTemp - minTemp, 1);
 
-        // Create card
-
-        const card = document.createElement("div");
-
-        card.className = "hourly-card";
-
-
-        const timeElement = document.createElement("p");
-
-        timeElement.textContent = timeText;
-
-
-        const icon = document.createElement("img");
-
-        icon.src =
-            `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
-
-        icon.alt = item.weather[0].description;
-
-
-        const temp = document.createElement("h3");
-
-        temp.textContent = temperature;
-
-
-        const description = document.createElement("p");
-
-        description.textContent = item.weather[0].description;
-
-
-        // Add elements
-
-        card.append(
-            timeElement,
-            icon,
-            temp,
-            description
-        );
-
-
-        container.appendChild(card);
-
+    const coords = pointsData.map((p, i) => {
+        const x = padX + (i / (pointsData.length - 1)) * (width - padX * 2);
+        const y = padTop + (1 - (p.temp - minTemp) / range) * (height - padTop - padBottom);
+        return { x, y, ...p };
     });
 
+    // Smooth cubic Bezier path
+    let linePath = `M ${coords[0].x} ${coords[0].y}`;
+    for (let i = 0; i < coords.length - 1; i++) {
+        const p0 = coords[i];
+        const p1 = coords[i + 1];
+        const cp1x = p0.x + (p1.x - p0.x) * 0.45;
+        const cp2x = p0.x + (p1.x - p0.x) * 0.55;
+        linePath += ` C ${cp1x} ${p0.y}, ${cp2x} ${p1.y}, ${p1.x} ${p1.y}`;
+    }
+
+    const bottomY = height - padBottom + 10;
+    const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${bottomY} L ${coords[0].x} ${bottomY} Z`;
+
+    const dotsAndLabels = coords.map(c => `
+        <text x="${c.x}" y="${c.y - 12}" text-anchor="middle" fill="#171a3b" font-size="12" font-weight="600">${c.temp}°</text>
+        <circle cx="${c.x}" cy="${c.y}" r="4" fill="#ffffff" stroke="#8e82f6" stroke-width="2.2" />
+        <text x="${c.x}" y="${height - 8}" text-anchor="middle" fill="#7c829d" font-size="11.5" font-weight="500">${c.label}</text>
+    `).join("");
+
+    container.innerHTML = `
+        <svg class="temp-chart-svg" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="tempAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8e82f6" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#8e82f6" stop-opacity="0.0" />
+                </linearGradient>
+            </defs>
+            <path d="${areaPath}" fill="url(#tempAreaGrad)" />
+            <path d="${linePath}" fill="none" stroke="#8e82f6" stroke-width="2.4" stroke-linecap="round" />
+            ${dotsAndLabels}
+        </svg>
+    `;
 }
 
 
