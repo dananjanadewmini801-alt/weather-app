@@ -13,13 +13,6 @@ A modern, interactive, and responsive weather dashboard that provides real-time 
   <img src="https://img.shields.io/badge/OpenWeatherMap-API-orange?style=for-the-badge" />
 </p>
 
-<p>
-  <img src="https://img.shields.io/github/stars/dananjanadewmini801-alt/weather-app?style=flat-square&color=yellow" />
-  <img src="https://img.shields.io/github/forks/dananjanadewmini801-alt/weather-app?style=flat-square&color=blue" />
-  <img src="https://img.shields.io/github/issues/dananjanadewmini801-alt/weather-app?style=flat-square" />
-  <img src="https://img.shields.io/github/license/dananjanadewmini801-alt/weather-app?style=flat-square" />
-</p>
-
 **Built with ❤️ by [Dananjana Dewmini](https://github.com/dananjanadewmini801-alt)**
 
 </div>
@@ -367,20 +360,7 @@ BCI Campus, Sri Lanka
   <a href="https://github.com/dananjanadewmini801-alt">
     <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" />
   </a>
-  <a href="https://dananjanadewminiportfolio-tau.vercel.app/">
-    <img src="https://img.shields.io/badge/Portfolio-FF5722?style=for-the-badge&logo=vercel&logoColor=white" />
-  </a>
-</p>
-
 </div>
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-See the [LICENSE](LICENSE) file for more information.
 
 ---
 
