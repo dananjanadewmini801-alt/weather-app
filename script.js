@@ -451,21 +451,21 @@ function displayHourlyForecast(data) {
     const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${bottomY} L ${coords[0].x} ${bottomY} Z`;
 
     const dotsAndLabels = coords.map(c => `
-        <text x="${c.x}" y="${c.y - 12}" text-anchor="middle" fill="#171a3b" font-size="12" font-weight="600">${c.temp}°</text>
-        <circle cx="${c.x}" cy="${c.y}" r="4" fill="#ffffff" stroke="#2563eb" stroke-width="2.2" />
-        <text x="${c.x}" y="${height - 8}" text-anchor="middle" fill="#7c829d" font-size="11.5" font-weight="500">${c.label}</text>
+        <text x="${c.x}" y="${c.y - 12}" text-anchor="middle" fill="#1E1E1C" font-size="12" font-weight="600">${c.temp}°</text>
+        <circle cx="${c.x}" cy="${c.y}" r="4" fill="#ffffff" stroke="#2F6BFF" stroke-width="2.2" />
+        <text x="${c.x}" y="${height - 8}" text-anchor="middle" fill="#5E5A52" font-size="11.5" font-weight="500">${c.label}</text>
     `).join("");
 
     container.innerHTML = `
         <svg class="temp-chart-svg" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="tempAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28" />
-                    <stop offset="100%" stop-color="#2563eb" stop-opacity="0.0" />
+                    <stop offset="0%" stop-color="#2F6BFF" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#2F6BFF" stop-opacity="0.0" />
                 </linearGradient>
             </defs>
             <path d="${areaPath}" fill="url(#tempAreaGrad)" />
-            <path d="${linePath}" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" />
+            <path d="${linePath}" fill="none" stroke="#2F6BFF" stroke-width="2.4" stroke-linecap="round" />
             ${dotsAndLabels}
         </svg>
     `;

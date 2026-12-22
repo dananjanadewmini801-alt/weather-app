@@ -1,23 +1,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --charcoal-dark: #181c20;
-    --charcoal-mid: #24292f;
-    --sand-bg: #faf7f2;
-    --sand-card: #ffffff;
-    --sand-muted: #f3ede3;
-    --sand-panel: #f5efe6;
-    --sand-border: #e6dfd3;
-    --blue-primary: #2563eb;
-    --blue-hover: #1d4ed8;
-    --blue-light: #60a5fa;
-    --blue-glow: rgba(37, 99, 235, 0.28);
-    --bg-outer: linear-gradient(135deg, #1b1f24 0%, #3a3834 45%, #c7b8a1 100%);
-    --text-dark: #181c20;
-    --text-muted: #6c727a;
-    --shadow-sm: 0 4px 14px rgba(24, 28, 32, 0.05);
-    --shadow-md: 0 12px 28px rgba(24, 28, 32, 0.08);
-    --shadow-lg: 0 30px 70px rgba(15, 18, 22, 0.42);
+    --charcoal-dark: #1E1E1C;
+    --charcoal-mid: #2B2B28;
+    --sand-bg: #F5EFE4;
+    --sand-card: #FFFFFF;
+    --sand-muted: #D8CBB3;
+    --sand-panel: #EDE3D0;
+    --sand-border: #CBBCA0;
+    --blue-primary: #2F6BFF;
+    --blue-hover: #1E54DB;
+    --blue-light: #6B97FF;
+    --blue-glow: rgba(47, 107, 255, 0.28);
+    --bg-outer: linear-gradient(135deg, #1E1E1C 0%, #3A3731 45%, #D8CBB3 100%);
+    --text-dark: #1E1E1C;
+    --text-muted: #5E5A52;
+    --shadow-sm: 0 4px 14px rgba(30, 30, 28, 0.06);
+    --shadow-md: 0 12px 28px rgba(30, 30, 28, 0.1);
+    --shadow-lg: 0 30px 70px rgba(30, 30, 28, 0.42);
 }
 
 * {
@@ -116,7 +116,7 @@ body {
 /* Left Charcoal Sidebar */
 .sidebar {
     width: 215px;
-    background: linear-gradient(180deg, #1b1f24 0%, #14171a 100%);
+    background: linear-gradient(180deg, #1E1E1C 0%, #161614 100%);
     padding: 38px 0;
     display: flex;
     flex-direction: column;
@@ -244,7 +244,7 @@ body {
 
 #searchBtn {
     border: none;
-    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    background: linear-gradient(135deg, #2F6BFF, #5284FF);
     color: #ffffff;
     font-size: 14px;
     cursor: pointer;
@@ -268,7 +268,7 @@ body {
     padding: 10px 18px;
     border-radius: 12px;
     border: none;
-    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    background: linear-gradient(135deg, #2F6BFF, #5284FF);
     color: #ffffff;
     font-family: inherit;
     font-size: 13px;
@@ -354,7 +354,7 @@ body {
     height: 40px;
     border-radius: 12px;
     border: none;
-    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    background: linear-gradient(135deg, #2F6BFF, #5284FF);
     color: #ffffff;
     font-size: 19px;
     cursor: pointer;
@@ -516,7 +516,7 @@ body {
 }
 
 .add-city-card:hover {
-    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    background: linear-gradient(135deg, #2F6BFF, #5284FF);
     border-color: transparent;
     color: #ffffff;
     transform: translateY(-3px);
@@ -612,7 +612,7 @@ body {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    background: linear-gradient(135deg, #2F6BFF, #5284FF);
     color: #ffffff;
     font-size: 11px;
     font-weight: 700;
@@ -762,14 +762,14 @@ body {
 .rain-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #60a5fa, #3b82f6);
+    background: linear-gradient(90deg, #6B97FF, #2F6BFF);
     min-width: 12px;
     transform-origin: left;
     animation: growBar 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .rain-fill.peak {
-    background: linear-gradient(90deg, #181c20, #2c3238);
+    background: linear-gradient(90deg, #1E1E1C, #2B2B28);
 }
 
 .rain-scale {
@@ -811,7 +811,7 @@ body {
 }
 
 .forecast-temp-pill {
-    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    background: linear-gradient(135deg, #2F6BFF, #5284FF);
     color: #ffffff;
     display: flex;
     align-items: center;
