@@ -16,12 +16,41 @@
         <aside class="sidebar">
             <div class="sidebar-brand">
                 <div class="brand-logo">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="sunGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#FFE3A3" />
+                                <stop offset="100%" stop-color="#D8CBB3" />
+                            </linearGradient>
+                            <linearGradient id="cloudGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#FFFFFF" />
+                                <stop offset="100%" stop-color="#E6ECFF" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Sun rays -->
+                        <g class="logo-rays" stroke="#FFE3A3" stroke-width="1.6" stroke-linecap="round">
+                            <line x1="21" y1="2.5" x2="21" y2="4.5" />
+                            <line x1="28.5" y1="10" x2="26.5" y2="10" />
+                            <line x1="26.3" y1="4.7" x2="24.9" y2="6.1" />
+                            <line x1="15.7" y1="4.7" x2="17.1" y2="6.1" />
+                            <line x1="26.3" y1="15.3" x2="24.9" y2="13.9" />
+                        </g>
+
+                        <!-- Sun -->
+                        <circle class="logo-sun" cx="21" cy="10" r="4.6" fill="url(#sunGrad)" />
+
+                        <!-- Cloud -->
+                        <path class="logo-cloud"
+                            d="M9.5 27h13a5.5 5.5 0 0 0 .4-10.98A7.5 7.5 0 0 0 8.6 18.2 4.5 4.5 0 0 0 9.5 27Z"
+                            fill="url(#cloudGrad)" />
                     </svg>
                 </div>
-                <span class="brand-name">SkyCast</span>
+
+                <div class="brand-text">
+                    <span class="brand-name">Sky<span class="brand-accent">Cast</span></span>
+                    <span class="brand-tagline">Weather Forecast Dashboard</span>
+                </div>
             </div>
 
             <nav class="nav-menu">

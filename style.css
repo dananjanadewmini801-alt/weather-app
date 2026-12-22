@@ -1122,3 +1122,153 @@ body {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ======================================
+   PROFESSIONAL SKYCAST LOGO
+====================================== */
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px 22px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(216, 203, 179, 0.1);
+}
+
+.brand-logo {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #4A80FF 0%, #2F6BFF 45%, #1E4FD1 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow:
+        0 8px 20px rgba(47, 107, 255, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Glass shine on top half of the badge */
+.brand-logo::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 50% 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent);
+    pointer-events: none;
+}
+
+/* Disable the old whole-icon float; animate parts instead */
+.brand-logo svg {
+    position: relative;
+    z-index: 1;
+    animation: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}
+
+/* Sun rays slowly rotate */
+@keyframes raysSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.logo-rays {
+    transform-box: view-box;
+    transform-origin: 21px 10px;
+    animation: raysSpin 14s linear infinite;
+}
+
+/* Sun gently pulses */
+@keyframes sunPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+.logo-sun {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sunPulse 3s ease-in-out infinite;
+}
+
+/* Cloud drifts left and right */
+@keyframes cloudDrift {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    50% {
+        transform: translateX(1.5px);
+    }
+}
+
+.logo-cloud {
+    animation: cloudDrift 4s ease-in-out infinite;
+}
+
+/* Wordmark */
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    animation: fadeSlideUp 0.5s ease 0.25s both;
+}
+
+.brand-name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #F5EFE4;
+    animation: none;
+}
+
+.brand-accent {
+    background: linear-gradient(135deg, #6B97FF, #2F6BFF);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-tagline {
+    margin-top: 3px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: rgba(216, 203, 179, 0.55);
+}
+
+/* Hover: badge lifts and tilts slightly */
+.sidebar-brand:hover .brand-logo {
+    transform: translateY(-2px) rotate(-4deg);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Mobile: hide tagline and divider */
+@media (max-width: 768px) {
+    .sidebar-brand {
+        border-bottom: none;
+        padding-bottom: 6px;
+    }
+
+    .brand-tagline {
+        display: none;
+    }
+}
