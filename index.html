@@ -70,54 +70,70 @@
                         <div>
                             <span class="sub-label">Current Location</span>
                             <h2 id="cityName">City Name</h2>
-                            <p id="date"></p>
                         </div>
+                        <button id="gpsBtn" class="gps-btn" title="Use Current Location">⌖</button>
                     </div>
 
-                    <section class="current-weather">
-                        <div class="temperature">
-                            <span id="weatherIcon">☀️</span>
-                            <h1 id="temperature">--°C</h1>
-                        </div>
-                        <h3 id="description">Weather Condition</h3>
-                    </section>
+                    <!-- Hero Row: Scenic Weather Card + Add City Card -->
+                    <div class="hero-row">
+                        <section class="current-weather">
+                            <div class="hero-left">
+                                <span id="weatherIcon">☀️</span>
+                                <h1 id="temperature">--°C</h1>
+                            </div>
+                            <div class="hero-right">
+                                <p id="date"></p>
+                                <h3 id="description">Weather Condition</h3>
+                            </div>
+                        </section>
+
+                        <button id="addCityBtn" class="add-city-card" type="button">
+                            <span class="add-plus">+</span>
+                            <span>Add City</span>
+                        </button>
+                    </div>
 
                     <section class="highlights-section">
                         <h2 class="section-title">Today's Highlights</h2>
                         <div class="weather-details">
                             <div class="detail-card">
-                                <span class="detail-label">💧 Humidity</span>
-                                <p id="humidity">--%</p>
-                            </div>
-
-                            <div class="detail-card">
-                                <span class="detail-label">💨 Wind</span>
-                                <p id="wind">-- m/s</p>
-                            </div>
-
-                            <div class="detail-card">
-                                <span class="detail-label">🌡️ Pressure</span>
-                                <p id="pressure">-- hPa</p>
-                            </div>
-
-                            <div class="detail-card">
-                                <span class="detail-label">🌡️ Feels Like</span>
+                                <span class="detail-label">Feels Like</span>
                                 <p id="feelsLike">--°C</p>
                             </div>
 
                             <div class="detail-card">
-                                <span class="detail-label">🌅 Sunrise</span>
-                                <p id="sunrise">--</p>
+                                <span class="detail-label">Humidity</span>
+                                <p id="humidity">--%</p>
                             </div>
 
                             <div class="detail-card">
-                                <span class="detail-label">🌇 Sunset</span>
-                                <p id="sunset">--</p>
+                                <span class="detail-label">Wind</span>
+                                <p id="wind">-- m/s</p>
                             </div>
 
-                            <div class="detail-card">
-                                <span class="detail-label">👁️ Visibility</span>
-                                <p id="visibility">-- km</p>
+                            <div class="detail-card sun-card">
+                                <span class="detail-label">Sunrise &amp; Sunset</span>
+                                <div class="sun-times">
+                                    <div class="sun-item">
+                                        <span class="sun-arrow">↑</span>
+                                        <p id="sunrise">--</p>
+                                    </div>
+                                    <div class="sun-item">
+                                        <span class="sun-arrow">↓</span>
+                                        <p id="sunset">--</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="extra-details">
+                            <div class="mini-stat">
+                                <span>Pressure</span>
+                                <strong id="pressure">-- hPa</strong>
+                            </div>
+                            <div class="mini-stat">
+                                <span>Visibility</span>
+                                <strong id="visibility">-- km</strong>
                             </div>
                         </div>
                     </section>
@@ -130,16 +146,29 @@
 
                 <!-- Right Column -->
                 <aside class="right-panel">
+                    <section class="rain-section">
+                        <div class="section-header-row">
+                            <h2 class="section-title">Chance of Rain</h2>
+                            <span class="filter-icon">⫶</span>
+                        </div>
+                        <div id="chanceOfRain" class="rain-chart"></div>
+                        <div class="rain-scale">
+                            <span>Sunny</span>
+                            <span>Rainy</span>
+                            <span>Heavy Rain</span>
+                        </div>
+                    </section>
+
+                    <section class="forecast-section">
+                        <h2 class="section-title">3 Days Forecast</h2>
+                        <div id="forecast" class="forecast-container"></div>
+                    </section>
+
                     <section class="alerts-section">
                         <h2 class="section-title">Weather Alerts</h2>
                         <div id="weatherAlerts" class="alerts-container">
                             <p>No weather alerts available.</p>
                         </div>
-                    </section>
-
-                    <section class="forecast-section">
-                        <h2 class="section-title">5 Days Forecast</h2>
-                        <div id="forecast" class="forecast-container"></div>
                     </section>
                 </aside>
             </main>
