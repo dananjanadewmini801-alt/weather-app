@@ -446,74 +446,98 @@ footer {
     z-index: 1;
 }
 
-/* Rain Animation */
+
+/* Natural Rain Animation */
 
 body.weather-rain #weatherEffects {
-    background-image:
-        repeating-linear-gradient(
-            110deg,
-            transparent 0px,
-            transparent 12px,
-            rgba(120, 190, 255, 0.25) 13px,
-            transparent 15px
-        );
-    background-size: 100px 100px;
-    animation: rainFall 0.7s linear infinite;
+    background: transparent;
+    overflow: hidden;
 }
 
-@keyframes rainFall {
+body.weather-rain #weatherEffects::before {
+    content: "";
+    position: absolute;
+    inset: -100px 0 0;
+
+    background-image:
+        radial-gradient(
+            2px 9px at 20px 20px,
+            rgba(190, 220, 255, 0.65),
+            transparent
+        ),
+        radial-gradient(
+            2px 9px at 80px 60px,
+            rgba(190, 220, 255, 0.5),
+            transparent
+        ),
+        radial-gradient(
+            2px 9px at 140px 30px,
+            rgba(190, 220, 255, 0.55),
+            transparent
+        );
+
+    background-size: 180px 120px;
+
+    animation: naturalRain 0.8s linear infinite;
+
+    opacity: 0.55;
+}
+
+@keyframes naturalRain {
     from {
         background-position: 0 0;
     }
 
     to {
-        background-position: -20px 100px;
+        background-position: -30px 120px;
     }
 }
 
-/* Snow Animation */
+/* Natural Snow Animation */
 
 body.weather-snow #weatherEffects {
-    background-image:
-        radial-gradient(white 2px, transparent 3px),
-        radial-gradient(rgba(255,255,255,0.7) 2px, transparent 3px);
-
-    background-size: 80px 80px, 120px 120px;
-
-    background-position: 0 0, 40px 40px;
-
-    animation: snowFall 5s linear infinite;
+    background: transparent;
+    overflow: hidden;
 }
 
-@keyframes snowFall {
+body.weather-snow #weatherEffects::before {
+    content: "";
+    position: absolute;
+    inset: -20px 0 0;
+
+    background-image:
+        radial-gradient(circle, white 2px, transparent 3px),
+        radial-gradient(circle, rgba(255,255,255,0.8) 3px, transparent 4px),
+        radial-gradient(circle, rgba(210,230,255,0.7) 1.5px, transparent 3px);
+
+    background-size:
+        90px 100px,
+        150px 160px,
+        65px 80px;
+
+    background-position:
+        0 0,
+        40px 30px,
+        20px 50px;
+
+    animation: naturalSnow 8s linear infinite;
+
+    opacity: 0.75;
+}
+
+@keyframes naturalSnow {
     from {
-        background-position: 0 0, 40px 40px;
+        background-position:
+            0 0,
+            40px 30px,
+            20px 50px;
     }
 
     to {
-        background-position: 0 200px, 40px 240px;
+        background-position:
+            30px 400px,
+            100px 500px,
+            60px 350px;
     }
-}
-
-/* Sunny Animation */
-
-body.weather-clear #weatherEffects {
-    background:
-        radial-gradient(
-            circle at 80% 15%,
-            rgba(255, 200, 80, 0.18),
-            transparent 35%
-        );
-}
-
-/* Cloudy Animation */
-
-body.weather-clouds #weatherEffects {
-    background:
-        radial-gradient(
-            ellipse at 20% 20%,
-            rgba(180, 200, 220, 0.10),
-            transparent 40%
-        );
 }
 
