@@ -117,18 +117,29 @@
         <div class="dashboard-body">
             <!-- Top Bar -->
             <header class="top-bar">
-                <div class="search-box">
-                    <input type="text" id="cityInput" placeholder="Search here...">
-                    <button id="searchBtn" aria-label="Search">
-                        <svg class="search-svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="7" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                    </button>
+                <div class="search-wrapper">
+                    <div class="search-box">
+                        <input type="text" id="cityInput" placeholder="Search here..." autocomplete="off">
+                        <button id="searchBtn" aria-label="Search">
+                            <svg class="search-svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="7" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                        </button>
+                    </div>
+                    <ul id="citySuggestions" class="suggestions-list hidden"></ul>
                 </div>
 
                 <div class="top-actions">
+                    <div class="country-city-picker">
+                        <select id="countrySelect" class="glass-select" aria-label="Select Country">
+                            <option value="">Select Country</option>
+                        </select>
+                        <select id="citySelect" class="glass-select" aria-label="Select City" disabled>
+                            <option value="">Select City</option>
+                        </select>
+                    </div>
                     <button id="unitToggle" class="pill-btn">°C / °F</button>
                 </div>
             </header>
@@ -148,7 +159,18 @@
                             <span class="sub-label">Current Location</span>
                             <h2 id="cityName">City Name</h2>
                         </div>
-                        <button id="gpsBtn" class="gps-btn" title="Use Current Location">⌖</button>
+                        <button id="gpsBtn" class="gps-btn" title="Use Current Location"
+                            aria-label="Use Current Location">
+                            <svg class="gps-svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="7" />
+                                <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+                                <line x1="12" y1="1.5" x2="12" y2="4.5" />
+                                <line x1="12" y1="19.5" x2="12" y2="22.5" />
+                                <line x1="1.5" y1="12" x2="4.5" y2="12" />
+                                <line x1="19.5" y1="12" x2="22.5" y2="12" />
+                            </svg>
+                        </button>
                     </div>
 
                     <!-- Hero Row: Scenic Weather Card + Add City Card -->
@@ -174,22 +196,66 @@
                         <h2 class="section-title">Today's Highlights</h2>
                         <div class="weather-details">
                             <div class="detail-card">
-                                <span class="detail-label">Feels Like</span>
+                                <div class="detail-head">
+                                    <span class="detail-icon-badge">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                                        </svg>
+                                    </span>
+                                    <span class="detail-label">Feels Like</span>
+                                </div>
                                 <p id="feelsLike">--°C</p>
                             </div>
 
                             <div class="detail-card">
-                                <span class="detail-label">Humidity</span>
+                                <div class="detail-head">
+                                    <span class="detail-icon-badge">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                                        </svg>
+                                    </span>
+                                    <span class="detail-label">Humidity</span>
+                                </div>
                                 <p id="humidity">--%</p>
                             </div>
 
                             <div class="detail-card">
-                                <span class="detail-label">Wind</span>
+                                <div class="detail-head">
+                                    <span class="detail-icon-badge">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+                                            <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+                                            <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+                                        </svg>
+                                    </span>
+                                    <span class="detail-label">Wind</span>
+                                </div>
                                 <p id="wind">-- m/s</p>
                             </div>
 
                             <div class="detail-card sun-card">
-                                <span class="detail-label">Sunrise &amp; Sunset</span>
+                                <div class="detail-head">
+                                    <span class="detail-icon-badge">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="4" />
+                                            <path d="M12 2v2" />
+                                            <path d="M12 20v2" />
+                                            <path d="m4.93 4.93 1.41 1.41" />
+                                            <path d="m17.66 17.66 1.41 1.41" />
+                                            <path d="M2 12h2" />
+                                            <path d="M20 12h2" />
+                                        </svg>
+                                    </span>
+                                    <span class="detail-label">Sunrise &amp; Sunset</span>
+                                </div>
                                 <div class="sun-times">
                                     <div class="sun-item">
                                         <span class="sun-arrow">↑</span>
@@ -205,11 +271,25 @@
 
                         <div class="extra-details">
                             <div class="mini-stat">
-                                <span>Pressure</span>
+                                <span class="mini-label">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m12 14 4-4" />
+                                        <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                                    </svg>
+                                    Pressure
+                                </span>
                                 <strong id="pressure">-- hPa</strong>
                             </div>
                             <div class="mini-stat">
-                                <span>Visibility</span>
+                                <span class="mini-label">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                    Visibility
+                                </span>
                                 <strong id="visibility">-- km</strong>
                             </div>
                         </div>

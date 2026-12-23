@@ -689,41 +689,34 @@ function displayWeatherAlerts(data) {
 // ======================================
 
 function displayWeatherEffects(data) {
-
     // Remove previous weather effects
     document.body.classList.remove(
         "weather-rain",
         "weather-snow",
         "weather-clear",
-        "weather-clouds"
+        "weather-clouds",
+        "weather-cold"
     );
 
     const condition = data.weather[0].main;
+    const tempCelsius = data.main.temp;
 
-    // Rain animation
     if (
         condition === "Rain" ||
         condition === "Drizzle" ||
         condition === "Thunderstorm"
     ) {
         document.body.classList.add("weather-rain");
-    }
-
-    // Snow animation
-    else if (condition === "Snow") {
+    } else if (condition === "Snow") {
         document.body.classList.add("weather-snow");
-    }
-
-    // Sunny animation
-    else if (condition === "Clear") {
+    } else if (tempCelsius <= 5) {
+        // Freezing/cold weather gets a winter scene even on clear/cloudy days
+        document.body.classList.add("weather-cold");
+    } else if (condition === "Clear") {
         document.body.classList.add("weather-clear");
-    }
-
-    // Cloud animation
-    else if (condition === "Clouds") {
+    } else if (condition === "Clouds") {
         document.body.classList.add("weather-clouds");
     }
-
 }
 // ======================================
 // 15. GPS LOCATION, SAVED CITIES & SIDEBAR
@@ -779,17 +772,23 @@ if (gpsBtn) {
         }
 
         message.textContent = "Detecting your location...";
+        gpsBtn.classList.add("locating");
+
         navigator.geolocation.getCurrentPosition(
-            position => {
-                fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
+            async position => {
+                await fetchWeatherByCoords(
+                    position.coords.latitude,
+                    position.coords.longitude
+                );
+                gpsBtn.classList.remove("locating");
             },
             () => {
                 message.textContent = "Location permission denied. Please search a city manually.";
+                gpsBtn.classList.remove("locating");
             }
         );
     });
 }
-
 // Saved Cities (localStorage)
 function getSavedCities() {
     return JSON.parse(localStorage.getItem("savedCities") || "[]");
@@ -879,6 +878,169 @@ window.addEventListener("DOMContentLoaded", () => {
     cityInput.value = saved[0] || "Colombo";
     searchWeather();
 });
+// ======================================
+// 16. CITY SEARCH AUTOCOMPLETE
+// ======================================
+
+const citySuggestions = document.getElementById("citySuggestions");
+let suggestTimer = null;
+
+async function fetchCitySuggestions(query) {
+    try {
+        const res = await fetch(
+            `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(query)}&limit=5&appid=${API_KEY}`
+        );
+        if (!res.ok) return;
+
+        const cities = await res.json();
+        citySuggestions.innerHTML = "";
+
+        if (!cities.length) {
+            citySuggestions.classList.add("hidden");
+            return;
+        }
+
+        cities.forEach(city => {
+            const li = document.createElement("li");
+            li.className = "suggestion-item";
+
+            const locationMeta = [city.state, city.country].filter(Boolean).join(", ");
+            li.innerHTML = `
+                <span class="suggestion-name">${city.name}</span>
+                <span class="suggestion-meta">${locationMeta}</span>
+            `;
+
+            li.addEventListener("click", () => {
+                cityInput.value = `${city.name}, ${city.country}`;
+                citySuggestions.classList.add("hidden");
+                fetchWeatherByCoords(city.lat, city.lon);
+            });
+
+            citySuggestions.appendChild(li);
+        });
+
+        citySuggestions.classList.remove("hidden");
+    } catch {
+        citySuggestions.classList.add("hidden");
+    }
+}
+
+cityInput.addEventListener("input", () => {
+    const query = cityInput.value.trim();
+    clearTimeout(suggestTimer);
+
+    if (query.length < 2) {
+        citySuggestions.classList.add("hidden");
+        return;
+    }
+
+    suggestTimer = setTimeout(() => {
+        fetchCitySuggestions(query);
+    }, 300);
+});
+
+// Close suggestions on Escape or clicking outside
+document.addEventListener("click", e => {
+    if (!e.target.closest(".search-wrapper")) {
+        citySuggestions.classList.add("hidden");
+    }
+});
+
+cityInput.addEventListener("keydown", e => {
+    if (e.key === "Escape" || e.key === "Enter") {
+        citySuggestions.classList.add("hidden");
+    }
+});
+// ======================================
+// 17. COUNTRY -> CITY SELECTOR
+// ======================================
+
+const countrySelect = document.getElementById("countrySelect");
+const citySelect = document.getElementById("citySelect");
+
+const fallbackCountries = {
+    "Sri Lanka": ["Colombo", "Kandy", "Galle", "Negombo", "Jaffna", "Matara", "Nuwara Eliya"],
+    "United States": ["New York", "Los Angeles", "Chicago", "Miami", "Seattle", "Austin"],
+    "United Kingdom": ["London", "Manchester", "Birmingham", "Edinburgh", "Liverpool"],
+    "India": ["Mumbai", "New Delhi", "Bengaluru", "Chennai", "Hyderabad", "Kolkata"],
+    "Australia": ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide"],
+    "Japan": ["Tokyo", "Osaka", "Kyoto", "Yokohama", "Sapporo"],
+    "United Arab Emirates": ["Dubai", "Abu Dhabi", "Sharjah"]
+};
+
+let countryCitiesMap = { ...fallbackCountries };
+
+function populateCountries() {
+    if (!countrySelect) return;
+
+    const names = Object.keys(countryCitiesMap).sort();
+    countrySelect.innerHTML = `<option value="">Select Country</option>`;
+
+    names.forEach(country => {
+        const opt = document.createElement("option");
+        opt.value = country;
+        opt.textContent = country;
+        countrySelect.appendChild(opt);
+    });
+}
+
+async function loadAllCountries() {
+    populateCountries();
+
+    try {
+        const res = await fetch("https://countriesnow.space/api/v0.1/countries");
+        if (!res.ok) return;
+
+        const json = await res.json();
+        if (!json.data || !Array.isArray(json.data)) return;
+
+        const map = {};
+        json.data.forEach(entry => {
+            if (entry.country && Array.isArray(entry.cities) && entry.cities.length) {
+                map[entry.country] = entry.cities;
+            }
+        });
+
+        if (Object.keys(map).length > 0) {
+            countryCitiesMap = map;
+            populateCountries();
+        }
+    } catch {
+        // Keep fallbackCountries if offline or API fails
+    }
+}
+
+if (countrySelect && citySelect) {
+    countrySelect.addEventListener("change", () => {
+        const selectedCountry = countrySelect.value;
+        citySelect.innerHTML = `<option value="">Select City</option>`;
+
+        if (!selectedCountry || !countryCitiesMap[selectedCountry]) {
+            citySelect.disabled = true;
+            return;
+        }
+
+        const cities = [...countryCitiesMap[selectedCountry]].sort();
+        cities.forEach(city => {
+            const opt = document.createElement("option");
+            opt.value = city;
+            opt.textContent = city;
+            citySelect.appendChild(opt);
+        });
+
+        citySelect.disabled = false;
+    });
+
+    citySelect.addEventListener("change", () => {
+        const selectedCity = citySelect.value;
+        if (!selectedCity) return;
+
+        cityInput.value = selectedCity;
+        searchWeather();
+    });
+
+    loadAllCountries();
+}
 
 
 
