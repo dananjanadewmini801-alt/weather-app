@@ -833,25 +833,6 @@ function renderSavedCities() {
     });
 }
 
-if (addCityBtn) {
-    addCityBtn.addEventListener("click", () => {
-        const city = prompt("Enter a city name to save:");
-        if (!city || !city.trim()) return;
-
-        const cleanCity = city.trim();
-        const cities = getSavedCities();
-
-        if (!cities.some(c => c.toLowerCase() === cleanCity.toLowerCase())) {
-            cities.push(cleanCity);
-            localStorage.setItem("savedCities", JSON.stringify(cities));
-            renderSavedCities();
-        }
-
-        cityInput.value = cleanCity;
-        searchWeather();
-    });
-}
-
 // Sidebar Navigation Active State + Smooth Scroll
 document.querySelectorAll(".nav-item").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1046,6 +1027,171 @@ if (countrySelect && citySelect) {
 
     loadAllCountries();
 }
+// ======================================
+// 18. ADD CITY MODAL
+// ======================================
 
+const addCityModal = document.getElementById("addCityModal");
+const modalCityInput = document.getElementById("modalCityInput");
+const modalSuggestions = document.getElementById("modalSuggestions");
+const modalError = document.getElementById("modalError");
+const modalSaveBtn = document.getElementById("modalSaveBtn");
+const modalCancelBtn = document.getElementById("modalCancelBtn");
+const modalCloseBtn = document.getElementById("modalCloseBtn");
+const modalCard = addCityModal ? addCityModal.querySelector(".modal-card") : null;
+
+let modalSuggestTimer = null;
+
+function openAddCityModal() {
+    addCityModal.classList.remove("hidden");
+    addCityModal.setAttribute("aria-hidden", "false");
+    modalCityInput.value = "";
+    modalError.textContent = "";
+    modalCityInput.classList.remove("input-error");
+    modalSuggestions.classList.add("hidden");
+    document.querySelectorAll(".city-chip").forEach(c => c.classList.remove("selected"));
+    setTimeout(() => modalCityInput.focus(), 80);
+}
+
+function closeAddCityModal() {
+    addCityModal.classList.add("hidden");
+    addCityModal.setAttribute("aria-hidden", "true");
+    modalSuggestions.classList.add("hidden");
+}
+
+function showModalError(text) {
+    modalError.textContent = text;
+    modalCityInput.classList.add("input-error");
+    modalCard.classList.remove("shake");
+    void modalCard.offsetWidth; // restart the animation
+    modalCard.classList.add("shake");
+}
+
+function saveCityFromModal() {
+    const cleanCity = modalCityInput.value.trim();
+
+    if (!cleanCity) {
+        showModalError("Please enter a city name.");
+        return;
+    }
+
+    const cities = getSavedCities();
+
+    if (cities.some(c => c.toLowerCase() === cleanCity.toLowerCase())) {
+        showModalError(`"${cleanCity}" is already in your saved cities.`);
+        return;
+    }
+
+    cities.push(cleanCity);
+    localStorage.setItem("savedCities", JSON.stringify(cities));
+    renderSavedCities();
+
+    cityInput.value = cleanCity;
+    closeAddCityModal();
+    searchWeather();
+}
+
+async function fetchModalSuggestions(query) {
+    try {
+        const res = await fetch(
+            `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(query)}&limit=5&appid=${API_KEY}`
+        );
+        if (!res.ok) return;
+
+        const cities = await res.json();
+        modalSuggestions.innerHTML = "";
+
+        if (!cities.length) {
+            modalSuggestions.classList.add("hidden");
+            return;
+        }
+
+        cities.forEach(city => {
+            const li = document.createElement("li");
+            li.className = "modal-suggestion";
+
+            const name = document.createElement("strong");
+            name.textContent = city.name;
+
+            const meta = document.createElement("small");
+            meta.textContent = [city.state, city.country].filter(Boolean).join(", ");
+
+            li.append(name, meta);
+
+            li.addEventListener("click", () => {
+                modalCityInput.value = city.name;
+                modalSuggestions.classList.add("hidden");
+                modalError.textContent = "";
+                modalCityInput.classList.remove("input-error");
+                modalCityInput.focus();
+            });
+
+            modalSuggestions.appendChild(li);
+        });
+
+        modalSuggestions.classList.remove("hidden");
+    } catch {
+        modalSuggestions.classList.add("hidden");
+    }
+}
+
+if (addCityModal && addCityBtn) {
+    addCityBtn.addEventListener("click", openAddCityModal);
+
+    modalSaveBtn.addEventListener("click", saveCityFromModal);
+    modalCancelBtn.addEventListener("click", closeAddCityModal);
+    modalCloseBtn.addEventListener("click", closeAddCityModal);
+
+    // Click outside the card closes the modal
+    addCityModal.addEventListener("click", e => {
+        if (e.target === addCityModal) {
+            closeAddCityModal();
+        }
+    });
+
+    // Typing: live suggestions + clear error
+    modalCityInput.addEventListener("input", () => {
+        modalError.textContent = "";
+        modalCityInput.classList.remove("input-error");
+        document.querySelectorAll(".city-chip").forEach(c => c.classList.remove("selected"));
+
+        const query = modalCityInput.value.trim();
+        clearTimeout(modalSuggestTimer);
+
+        if (query.length < 2) {
+            modalSuggestions.classList.add("hidden");
+            return;
+        }
+
+        modalSuggestTimer = setTimeout(() => fetchModalSuggestions(query), 300);
+    });
+
+    // Enter = save, Escape = close
+    modalCityInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            modalSuggestions.classList.add("hidden");
+            saveCityFromModal();
+        }
+    });
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && !addCityModal.classList.contains("hidden")) {
+            closeAddCityModal();
+        }
+    });
+
+    // Popular city chips
+    document.querySelectorAll(".city-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+            document.querySelectorAll(".city-chip").forEach(c => c.classList.remove("selected"));
+            chip.classList.add("selected");
+            modalCityInput.value = chip.textContent.trim();
+            modalError.textContent = "";
+            modalCityInput.classList.remove("input-error");
+            modalSuggestions.classList.add("hidden");
+        });
+    });
+}
 
 
