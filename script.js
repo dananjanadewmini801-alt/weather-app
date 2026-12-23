@@ -671,9 +671,8 @@ function toggleTemperature() {
 }
 
 function displayWeatherAlerts(data) {
-
-    const alertsContainer =
-        document.getElementById("weatherAlerts");
+    const alertsContainer = document.getElementById("weatherAlerts");
+    if (!alertsContainer) return;
 
     alertsContainer.innerHTML = "";
 
@@ -681,11 +680,12 @@ function displayWeatherAlerts(data) {
     const description = data.weather[0].description;
     const temperature = data.main.temp;
 
-    let alerts = [];
+    const alerts = [];
 
     if (condition === "Thunderstorm") {
         alerts.push({
             type: "danger",
+            badge: "Severe",
             title: "Thunderstorm Alert",
             message: "Thunderstorm conditions detected. Stay indoors if possible."
         });
@@ -694,6 +694,7 @@ function displayWeatherAlerts(data) {
     if (condition === "Rain" && data.rain) {
         alerts.push({
             type: "warning",
+            badge: "Advisory",
             title: "Rain Warning",
             message: "Rain is currently reported. Carry an umbrella."
         });
@@ -702,22 +703,25 @@ function displayWeatherAlerts(data) {
     if (condition === "Snow") {
         alerts.push({
             type: "warning",
+            badge: "Advisory",
             title: "Snow Alert",
-            message: "Snow conditions are reported."
+            message: "Snow conditions are reported. Travel with caution."
         });
     }
 
     if (temperature >= 35) {
         alerts.push({
             type: "warning",
+            badge: "Heat",
             title: "High Temperature",
-            message: "High temperatures reported. Stay hydrated and avoid prolonged heat exposure."
+            message: "High temperatures reported. Stay hydrated and avoid prolonged heat."
         });
     }
 
     if (temperature <= 5) {
         alerts.push({
             type: "warning",
+            badge: "Cold",
             title: "Low Temperature",
             message: "Cold conditions reported. Dress warmly."
         });
@@ -726,27 +730,37 @@ function displayWeatherAlerts(data) {
     if (alerts.length === 0) {
         alerts.push({
             type: "success",
+            badge: "Normal",
             title: "Weather Conditions Normal",
             message: `Current condition: ${description}`
         });
     }
 
-    alerts.forEach(alert => {
+    const icons = {
+        success: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+        warning: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+        danger: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+    };
 
+    alerts.forEach((alert, index) => {
         const card = document.createElement("div");
-
         card.className = `alert-card ${alert.type}`;
+        card.style.animationDelay = `${index * 0.08}s`;
 
         card.innerHTML = `
-            <h3>${alert.title}</h3>
-            <p>${alert.message}</p>
+            <div class="alert-icon">${icons[alert.type]}</div>
+            <div class="alert-body">
+                <div class="alert-top">
+                    <h3>${alert.title}</h3>
+                    <span class="alert-badge">${alert.badge}</span>
+                </div>
+                <p>${alert.message}</p>
+            </div>
         `;
 
         alertsContainer.appendChild(card);
-
     });
 }
-
 // ======================================
 // WEATHER ANIMATION EFFECTS
 // ======================================
