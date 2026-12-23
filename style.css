@@ -1859,3 +1859,134 @@ body.weather-cold .current-weather {
     margin: 0 4px;
     flex-shrink: 0;
 }
+
+/* ======================================
+   ADD CITY CARD - FROSTED GLASS
+====================================== */
+
+.add-city-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1.5px dashed rgba(255, 255, 255, 0.75);
+    color: var(--text-dark);
+    box-shadow:
+        0 10px 30px rgba(30, 30, 28, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    transition:
+        background 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease,
+        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Soft light reflection in the corner */
+.add-city-card::before {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -40%;
+    width: 80%;
+    height: 80%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.55), transparent 70%);
+    pointer-events: none;
+    transition: transform 0.6s ease, opacity 0.4s ease;
+}
+
+/* Blue glow that appears from the bottom on hover */
+.add-city-card::after {
+    content: "";
+    position: absolute;
+    bottom: -50%;
+    right: -30%;
+    width: 90%;
+    height: 90%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(47, 107, 255, 0.28), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.6s ease;
+}
+
+/* Hover: stays transparent, light blue tint + glowing border */
+.add-city-card:hover {
+    background: rgba(255, 255, 255, 0.32);
+    border: 1.5px solid rgba(47, 107, 255, 0.55);
+    color: #2F6BFF;
+    transform: translateY(-4px);
+    box-shadow:
+        0 18px 40px rgba(47, 107, 255, 0.18),
+        0 0 0 4px rgba(47, 107, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.add-city-card:hover::before {
+    transform: translate(20%, 20%);
+    opacity: 0.8;
+}
+
+.add-city-card:hover::after {
+    opacity: 1;
+    transform: translate(-10%, -10%);
+}
+
+.add-city-card>span {
+    position: relative;
+    z-index: 1;
+}
+
+/* Plus icon: glass circle with a pulse ring */
+@keyframes plusRing {
+    0% {
+        box-shadow: 0 0 0 0 rgba(47, 107, 255, 0.35);
+    }
+
+    100% {
+        box-shadow: 0 0 0 14px rgba(47, 107, 255, 0);
+    }
+}
+
+.add-plus {
+    width: 46px;
+    height: 46px;
+    font-size: 24px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    color: #2F6BFF;
+    animation: plusRing 2.2s ease-out infinite;
+    transition:
+        transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.3s ease,
+        color 0.3s ease;
+}
+
+.add-city-card:hover .add-plus {
+    background: #2F6BFF;
+    color: #ffffff;
+    border-color: #2F6BFF;
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 8px 20px rgba(47, 107, 255, 0.4);
+    animation: none;
+}
+
+/* "Add City" text */
+.add-city-card>span:last-child {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    transition: transform 0.3s ease;
+}
+
+.add-city-card:hover>span:last-child {
+    transform: translateY(2px);
+}
+
+/* Click feedback */
+.add-city-card:active {
+    transform: translateY(-1px) scale(0.98);
+}

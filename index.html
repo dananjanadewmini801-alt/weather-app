@@ -362,6 +362,66 @@
             </main>
         </div>
     </div>
+    <!-- Add City Modal -->
+    <div id="addCityModal" class="modal-overlay hidden" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+
+            <div class="modal-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                </svg>
+            </div>
+
+            <h3 id="modalTitle" class="modal-title">Add a New City</h3>
+            <p class="modal-subtitle">Save a city to quickly check its weather anytime.</p>
+
+            <div class="modal-input-wrap">
+                <svg class="modal-input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="modalCityInput" class="modal-input" placeholder="e.g. Kandy, London, Tokyo..."
+                    autocomplete="off">
+                <ul id="modalSuggestions" class="modal-suggestions hidden"></ul>
+            </div>
+
+            <p id="modalError" class="modal-error"></p>
+
+            <div class="popular-cities">
+                <span class="popular-label">Popular</span>
+                <div class="popular-chips">
+                    <button type="button" class="city-chip">Colombo</button>
+                    <button type="button" class="city-chip">Kandy</button>
+                    <button type="button" class="city-chip">London</button>
+                    <button type="button" class="city-chip">Dubai</button>
+                    <button type="button" class="city-chip">Tokyo</button>
+                    <button type="button" class="city-chip">New York</button>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="modalCancelBtn" type="button" class="modal-btn modal-btn-ghost">Cancel</button>
+                <button id="modalSaveBtn" type="button" class="modal-btn modal-btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    Add City
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
