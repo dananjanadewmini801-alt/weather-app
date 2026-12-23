@@ -400,6 +400,39 @@
 
                 <div id="locationsGrid" class="locations-grid"></div>
             </section>
+            <!-- Dedicated Analytics Page -->
+            <section id="analyticsPage" class="analytics-page hidden">
+                <div class="forecast-page-header">
+                    <div>
+                        <span class="sub-label">Climate Telemetry</span>
+                        <h2 id="analyticsCityTitle">Weather Analytics</h2>
+                    </div>
+                    <span class="forecast-badge">Live Forecast Metrics</span>
+                </div>
+
+                <div id="analyticsKpis" class="analytics-kpis"></div>
+
+                <div class="analytics-charts">
+                    <div class="analytics-panel">
+                        <div class="analytics-panel-head">
+                            <h3>Temp vs Feels Like</h3>
+                            <div class="chart-legend">
+                                <span><i class="dot-actual"></i>Actual</span>
+                                <span><i class="dot-feels"></i>Feels Like</span>
+                            </div>
+                        </div>
+                        <div id="analyticsTempChart"></div>
+                    </div>
+
+                    <div class="analytics-panel">
+                        <div class="analytics-panel-head">
+                            <h3>Humidity &amp; Wind Trend</h3>
+                            <span class="sub-label">Next 24 Hours</span>
+                        </div>
+                        <div id="analyticsHumidityBars" class="metric-bars"></div>
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
     <!-- Add City Modal -->
