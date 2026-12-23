@@ -3074,3 +3074,141 @@ body::after {
 .right-panel {
     background: rgba(216, 203, 179, 0.22);
 }
+
+/* ======================================
+   DEDICATED LOCATIONS PAGE
+====================================== */
+
+.locations-page {
+    padding: 12px 32px 36px;
+    animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.locations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.location-card {
+    position: relative;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.46);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 24px rgba(30, 30, 28, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    animation: fadeSlideUp 0.4s ease both;
+}
+
+.location-card:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(47, 107, 255, 0.45);
+    box-shadow: 0 14px 32px rgba(47, 107, 255, 0.14);
+}
+
+.location-remove {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(30, 30, 28, 0.06);
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.location-remove:hover {
+    background: rgba(220, 38, 38, 0.12);
+    color: #dc2626;
+}
+
+.location-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-right: 28px;
+}
+
+.location-card-city {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+.location-card-country {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.location-card-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.location-card-temp {
+    font-size: 34px;
+    font-weight: 800;
+    color: #2F6BFF;
+    letter-spacing: -1px;
+}
+
+.location-card-main img {
+    width: 58px;
+    height: 58px;
+    filter: drop-shadow(0 4px 8px rgba(30, 30, 28, 0.18));
+}
+
+.location-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid rgba(30, 30, 28, 0.08);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.location-card-desc {
+    text-transform: capitalize;
+    color: var(--text-dark);
+}
+
+.locations-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 48px 20px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1.5px dashed rgba(30, 30, 28, 0.2);
+    color: var(--text-muted);
+}
+
+.locations-empty p {
+    margin-bottom: 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .locations-page {
+        padding: 12px 16px 28px;
+    }
+}

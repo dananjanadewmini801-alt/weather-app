@@ -651,6 +651,9 @@ function toggleTemperature() {
         if (forecastPageEl && !forecastPageEl.classList.contains("hidden")) {
             renderForecastPage(lastForecastData, lastWeatherData);
         }
+        if (locationsPage && !locationsPage.classList.contains("hidden")) {
+            renderLocationsPage();
+        }
 
     }
 }
@@ -900,8 +903,7 @@ document.querySelectorAll(".nav-item").forEach(btn => {
         } else if (section === "forecast") {
             switchPage("forecast");
         } else if (section === "locations") {
-            switchPage("home");
-            cityInput.focus();
+            switchPage("locations");
         } else if (section === "analytics") {
             switchPage("home");
             document.querySelector(".hourly-section")?.scrollIntoView({ behavior: "smooth" });
@@ -1258,17 +1260,24 @@ if (addCityModal && addCityBtn) {
 const forecastPage = document.getElementById("forecastPage");
 let selectedForecastDate = null;
 
+const locationsPage = document.getElementById("locationsPage");
+
 function switchPage(section) {
-    if (!forecastPage || !weatherContent) return;
+    if (!weatherContent) return;
+
+    weatherContent.classList.add("hidden");
+    forecastPage?.classList.add("hidden");
+    locationsPage?.classList.add("hidden");
 
     if (section === "forecast") {
-        weatherContent.classList.add("hidden");
-        forecastPage.classList.remove("hidden");
+        forecastPage?.classList.remove("hidden");
         if (lastForecastData && lastWeatherData) {
             renderForecastPage(lastForecastData, lastWeatherData);
         }
+    } else if (section === "locations") {
+        locationsPage?.classList.remove("hidden");
+        renderLocationsPage();
     } else {
-        forecastPage.classList.add("hidden");
         if (lastWeatherData) {
             weatherContent.classList.remove("hidden");
         }
@@ -1399,6 +1408,102 @@ function renderDayBreakdown(dayGroup) {
                 <span>💨 ${item.wind.speed} m/s</span>
             </div>
         `;
+
+        grid.appendChild(card);
+    });
+}
+// ======================================
+// 20. DEDICATED LOCATIONS PAGE (SPA)
+// ======================================
+
+const locationsAddBtn = document.getElementById("locationsAddBtn");
+
+if (locationsAddBtn) {
+    locationsAddBtn.addEventListener("click", openAddCityModal);
+}
+
+async function renderLocationsPage() {
+    const grid = document.getElementById("locationsGrid");
+    if (!grid) return;
+
+    const cities = getSavedCities();
+    grid.innerHTML = "";
+
+    if (cities.length === 0) {
+        grid.innerHTML = `
+            <div class="locations-empty">
+                <p>No saved cities yet. Add your favorite cities to monitor their weather!</p>
+                <button type="button" class="pill-btn" onclick="openAddCityModal()">+ Add Your First City</button>
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = `<p style="color: var(--text-muted); font-weight: 600;">Loading saved locations...</p>`;
+
+    const results = await Promise.all(
+        cities.map(async city => {
+            try {
+                const res = await fetch(
+                    `${CURRENT_URL}?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`
+                );
+                if (!res.ok) return { city, error: true };
+                return { city, data: await res.json() };
+            } catch {
+                return { city, error: true };
+            }
+        })
+    );
+
+    grid.innerHTML = "";
+
+    results.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "location-card";
+        card.style.animationDelay = `${idx * 0.06}s`;
+
+        if (item.error || !item.data) {
+            card.innerHTML = `
+                <button class="location-remove" title="Remove">×</button>
+                <div class="location-card-city">${item.city}</div>
+                <p style="margin-top: 10px; font-size: 13px; color: var(--text-muted);">Unable to load weather data.</p>
+            `;
+        } else {
+            const d = item.data;
+            card.innerHTML = `
+                <button class="location-remove" title="Remove">×</button>
+                <div class="location-card-top">
+                    <div>
+                        <div class="location-card-city">${d.name}</div>
+                        <div class="location-card-country">${d.sys.country}</div>
+                    </div>
+                </div>
+                <div class="location-card-main">
+                    <div class="location-card-temp">${formatTemperature(d.main.temp)}</div>
+                    <img src="https://openweathermap.org/img/wn/${d.weather[0].icon}@2x.png" alt="${d.weather[0].description}">
+                </div>
+                <div class="location-card-footer">
+                    <span class="location-card-desc">${d.weather[0].description}</span>
+                    <span>💧 ${d.main.humidity}% · 💨 ${d.wind.speed} m/s</span>
+                </div>
+            `;
+        }
+
+        card.addEventListener("click", e => {
+            if (e.target.closest(".location-remove")) {
+                const updated = getSavedCities().filter(c => c !== item.city);
+                localStorage.setItem("savedCities", JSON.stringify(updated));
+                renderSavedCities();
+                renderLocationsPage();
+                return;
+            }
+
+            cityInput.value = item.city;
+            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+            document.querySelector('.nav-item[data-section="home"]')?.classList.add("active");
+            switchPage("home");
+            searchWeather();
+        });
 
         grid.appendChild(card);
     });
