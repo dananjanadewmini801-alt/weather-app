@@ -334,16 +334,26 @@
                 <!-- Right Column -->
                 <!-- Right Column -->
                 <aside class="right-panel">
-                    <section class="rain-section">
-                        <div class="section-header-row">
-                            <h2 class="section-title">Chance of Rain</h2>
-                            <span class="filter-icon">⫶</span>
+                    <section class="rain-section rain-card">
+                        <div class="rain-header">
+                            <div>
+                                <h2 class="section-title">Chance of Rain</h2>
+                                <p id="rainSummary" class="rain-summary">Next 24 hours</p>
+                            </div>
+                            <div class="rain-peak">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                                </svg>
+                                <span id="rainPeak">--%</span>
+                            </div>
                         </div>
-                        <div id="chanceOfRain" class="rain-chart"></div>
-                        <div class="rain-scale">
-                            <span>Sunny</span>
-                            <span>Rainy</span>
-                            <span>Heavy Rain</span>
+
+                        <div id="chanceOfRain" class="rain-columns"></div>
+
+                        <div class="rain-legend">
+                            <span><i class="legend-dot low"></i>Low</span>
+                            <span><i class="legend-dot mid"></i>Moderate</span>
+                            <span><i class="legend-dot high"></i>High</span>
                         </div>
                     </section>
 

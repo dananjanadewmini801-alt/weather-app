@@ -2518,3 +2518,208 @@ body.weather-cold .current-weather {
     transform-origin: left;
     animation: rangeGrow 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
 }
+
+/* ======================================
+   CHANCE OF RAIN - COLUMN CHART
+====================================== */
+
+@keyframes rainColumnGrow {
+    from {
+        transform: scaleY(0);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes peakGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(47, 107, 255, 0);
+    }
+
+    50% {
+        box-shadow: 0 0 14px 2px rgba(47, 107, 255, 0.45);
+    }
+}
+
+.rain-card {
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+        0 8px 24px rgba(30, 30, 28, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Header */
+.rain-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.rain-header .section-title {
+    margin-bottom: 3px;
+}
+
+.rain-summary {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.rain-peak {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #4A80FF 0%, #2F6BFF 60%, #1E54DB 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(47, 107, 255, 0.35);
+    white-space: nowrap;
+}
+
+/* Columns */
+.rain-columns {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    align-items: end;
+}
+
+.rain-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: default;
+}
+
+.rain-pct {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.rain-bar {
+    position: relative;
+    width: 100%;
+    max-width: 26px;
+    height: 110px;
+    border-radius: 10px;
+    background: rgba(30, 30, 28, 0.06);
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+}
+
+.rain-bar-fill {
+    width: 100%;
+    border-radius: 10px;
+    transform-origin: bottom;
+    animation: rainColumnGrow 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transition: filter 0.2s ease;
+}
+
+/* Colors by rain level */
+.rain-col.low .rain-bar-fill {
+    background: linear-gradient(180deg, #A9C2FF 0%, #6B97FF 100%);
+}
+
+.rain-col.mid .rain-bar-fill {
+    background: linear-gradient(180deg, #6B97FF 0%, #2F6BFF 100%);
+}
+
+.rain-col.high .rain-bar-fill {
+    background: linear-gradient(180deg, #2F6BFF 0%, #1E1E1C 100%);
+}
+
+/* Peak column */
+.rain-col.peak .rain-bar {
+    animation: peakGlow 2.4s ease-in-out 1s infinite;
+}
+
+.rain-col.peak .rain-pct {
+    color: #2F6BFF;
+    font-weight: 800;
+}
+
+.rain-col.peak .rain-hour {
+    color: var(--text-dark);
+}
+
+/* Hover */
+.rain-col:hover .rain-bar-fill {
+    filter: brightness(1.12) saturate(1.1);
+}
+
+.rain-col:hover .rain-pct {
+    color: #2F6BFF;
+    transform: translateY(-2px);
+}
+
+/* Time labels */
+.rain-hour {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-muted);
+}
+
+.rain-hour small {
+    font-size: 9px;
+    font-weight: 600;
+    opacity: 0.75;
+}
+
+/* Legend */
+.rain-legend {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(30, 30, 28, 0.07);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.rain-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.legend-dot.low {
+    background: #A9C2FF;
+}
+
+.legend-dot.mid {
+    background: #2F6BFF;
+}
+
+.legend-dot.high {
+    background: #1E1E1C;
+}

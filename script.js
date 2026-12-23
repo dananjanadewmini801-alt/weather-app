@@ -477,44 +477,70 @@ function displayHourlyForecast(data) {
 // ======================================
 
 function displayChanceOfRain(data) {
-    const rainContainer = document.getElementById("chanceOfRain");
-    if (!rainContainer) return;
+    const container = document.getElementById("chanceOfRain");
+    if (!container) return;
 
-    rainContainer.innerHTML = "";
+    container.innerHTML = "";
+
     const slots = data.list.slice(0, 7);
+    const pops = slots.map(item => Math.round((item.pop || 0) * 100));
+    const maxPop = Math.max(...pops);
+    const peakIndex = pops.indexOf(maxPop);
 
-    // Find peak rain probability
-    let maxPop = 0;
-    slots.forEach(item => {
-        if ((item.pop || 0) > maxPop) {
-            maxPop = item.pop || 0;
-        }
-    });
-
-    slots.forEach(item => {
+    slots.forEach((item, i) => {
         const date = new Date(item.dt * 1000);
-        const timeLabel = date
-            .toLocaleTimeString("en-US", { hour: "2-digit", hour12: true })
-            .toLowerCase();
+        const timeText = date.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            hour12: true
+        });
+        const [hour, ampm] = timeText.split(/\s+/);
 
-        const popPercent = Math.round((item.pop || 0) * 100);
-        // Keep a subtle visible bar even when 0% so the chart looks balanced
-        const barWidth = Math.max(popPercent, 10);
-        const isPeak = maxPop > 0 && (item.pop || 0) === maxPop;
+        const pop = pops[i];
+        const level = pop >= 60 ? "high" : pop >= 30 ? "mid" : "low";
+        const isPeak = maxPop > 0 && i === peakIndex;
 
-        const row = document.createElement("div");
-        row.className = "rain-row";
-        row.innerHTML = `
-            <span class="rain-time">${timeLabel}</span>
-            <div class="rain-track" title="${popPercent}% chance of rain">
-                <div class="rain-fill ${isPeak ? "peak" : ""}" style="width: ${barWidth}%"></div>
+        const col = document.createElement("div");
+        col.className = `rain-col ${level}${isPeak ? " peak" : ""}`;
+        col.title = `${timeText}: ${pop}% chance of rain`;
+
+        col.innerHTML = `
+            <span class="rain-pct">${pop}%</span>
+            <div class="rain-bar">
+                <div class="rain-bar-fill"
+                     style="height: ${Math.max(pop, 6)}%; animation-delay: ${i * 0.07}s;">
+                </div>
             </div>
+            <span class="rain-hour">${hour}<small>${ampm || ""}</small></span>
         `;
 
-        rainContainer.appendChild(row);
+        container.appendChild(col);
     });
-}
 
+    // Summary text + peak pill
+    const summary = document.getElementById("rainSummary");
+    const peak = document.getElementById("rainPeak");
+
+    const peakTime = new Date(slots[peakIndex].dt * 1000).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        hour12: true
+    });
+
+    if (summary) {
+        if (maxPop === 0) {
+            summary.textContent = "No rain expected · Next 24h";
+        } else if (maxPop < 30) {
+            summary.textContent = `Low chance · Peak at ${peakTime}`;
+        } else if (maxPop < 60) {
+            summary.textContent = `Moderate chance · Peak at ${peakTime}`;
+        } else {
+            summary.textContent = `High chance · Carry an umbrella ☂`;
+        }
+    }
+
+    if (peak) {
+        peak.textContent = `${maxPop}%`;
+    }
+}
 function displayForecast(data) {
     const forecastContainer = document.getElementById("forecast");
     forecastContainer.innerHTML = "";
