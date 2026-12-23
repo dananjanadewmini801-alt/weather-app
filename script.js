@@ -973,8 +973,9 @@ let countryCitiesMap = { ...fallbackCountries };
 function populateCountries() {
     if (!countrySelect) return;
 
+    const previousValue = countrySelect.value;
     const names = Object.keys(countryCitiesMap).sort();
-    countrySelect.innerHTML = `<option value="">Select Country</option>`;
+    countrySelect.innerHTML = `<option value="">Country</option>`;
 
     names.forEach(country => {
         const opt = document.createElement("option");
@@ -982,6 +983,10 @@ function populateCountries() {
         opt.textContent = country;
         countrySelect.appendChild(opt);
     });
+
+    if (previousValue && countryCitiesMap[previousValue]) {
+        countrySelect.value = previousValue;
+    }
 }
 
 async function loadAllCountries() {
