@@ -3036,3 +3036,41 @@ body.weather-cold .current-weather {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* ======================================
+   BALANCED FULL-PAGE BLUE AMBIENT GLOW
+====================================== */
+
+body {
+    background:
+        radial-gradient(circle at 18% 18%, rgba(47, 107, 255, 0.34), transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(47, 107, 255, 0.24), transparent 50%),
+        radial-gradient(circle at 52% 88%, rgba(47, 107, 255, 0.26), transparent 52%),
+        radial-gradient(circle at 85% 80%, rgba(216, 203, 179, 0.52), transparent 50%),
+        linear-gradient(135deg, #2A2925 0%, #7C7872 48%, #D8CBB3 100%) !important;
+    background-attachment: fixed !important;
+}
+
+body::before {
+    width: 640px;
+    height: 640px;
+    top: -120px;
+    left: 10%;
+    background: rgba(47, 107, 255, 0.42);
+}
+
+body::after {
+    width: 600px;
+    height: 600px;
+    bottom: -140px;
+    right: 6%;
+    background: radial-gradient(circle, rgba(47, 107, 255, 0.34), rgba(216, 203, 179, 0.42));
+}
+
+.dashboard-body {
+    background: rgba(245, 239, 228, 0.38);
+}
+
+.right-panel {
+    background: rgba(216, 203, 179, 0.22);
+}

@@ -195,8 +195,13 @@ async function searchWeather() {
         displayChanceOfRain(forecastData);
 
 
-        // Show weather content
-        weatherContent.classList.remove("hidden");
+        // Show active page content
+        const forecastPageEl = document.getElementById("forecastPage");
+        if (forecastPageEl && !forecastPageEl.classList.contains("hidden")) {
+            renderForecastPage(forecastData, weatherData);
+        } else {
+            weatherContent.classList.remove("hidden");
+        }
 
     }
 
@@ -642,6 +647,11 @@ function toggleTemperature() {
 
         displayForecast(lastForecastData);
 
+        const forecastPageEl = document.getElementById("forecastPage");
+        if (forecastPageEl && !forecastPageEl.classList.contains("hidden")) {
+            renderForecastPage(lastForecastData, lastWeatherData);
+        }
+
     }
 }
 
@@ -794,7 +804,12 @@ async function fetchWeatherByCoords(lat, lon) {
         displayWeatherAlerts(weatherData);
         displayWeatherEffects(weatherData);
 
-        weatherContent.classList.remove("hidden");
+        const forecastPageEl = document.getElementById("forecastPage");
+        if (forecastPageEl && !forecastPageEl.classList.contains("hidden")) {
+            renderForecastPage(forecastData, weatherData);
+        } else {
+            weatherContent.classList.remove("hidden");
+        }
     } catch (error) {
         message.textContent = error.message;
     } finally {
@@ -880,13 +895,15 @@ document.querySelectorAll(".nav-item").forEach(btn => {
 
         const section = btn.dataset.section;
         if (section === "home") {
+            switchPage("home");
             window.scrollTo({ top: 0, behavior: "smooth" });
         } else if (section === "forecast") {
-            window.location.href = "forecast.html";
-            return;
+            switchPage("forecast");
         } else if (section === "locations") {
+            switchPage("home");
             cityInput.focus();
         } else if (section === "analytics") {
+            switchPage("home");
             document.querySelector(".hourly-section")?.scrollIntoView({ behavior: "smooth" });
         }
     });
@@ -1231,6 +1248,159 @@ if (addCityModal && addCityBtn) {
             modalCityInput.classList.remove("input-error");
             modalSuggestions.classList.add("hidden");
         });
+    });
+}
+
+// ======================================
+// 19. DEDICATED 5-DAY FORECAST PAGE (SPA)
+// ======================================
+
+const forecastPage = document.getElementById("forecastPage");
+let selectedForecastDate = null;
+
+function switchPage(section) {
+    if (!forecastPage || !weatherContent) return;
+
+    if (section === "forecast") {
+        weatherContent.classList.add("hidden");
+        forecastPage.classList.remove("hidden");
+        if (lastForecastData && lastWeatherData) {
+            renderForecastPage(lastForecastData, lastWeatherData);
+        }
+    } else {
+        forecastPage.classList.add("hidden");
+        if (lastWeatherData) {
+            weatherContent.classList.remove("hidden");
+        }
+    }
+}
+
+function renderForecastPage(forecastData, weatherData) {
+    const cityTitle = document.getElementById("forecastPageCity");
+    const grid = document.getElementById("extendedForecastGrid");
+    if (!grid) return;
+
+    if (cityTitle && weatherData) {
+        cityTitle.textContent = `${weatherData.name}, ${weatherData.sys.country} — 5-Day Forecast`;
+    }
+
+    const dailyGroups = {};
+
+    forecastData.list.forEach(item => {
+        const dateKey = item.dt_txt.split(" ")[0];
+        if (!dailyGroups[dateKey]) {
+            dailyGroups[dateKey] = {
+                dateKey,
+                dt: item.dt,
+                min: item.main.temp_min,
+                max: item.main.temp_max,
+                pop: item.pop || 0,
+                wind: item.wind.speed,
+                icon: item.weather[0].icon,
+                description: item.weather[0].description,
+                items: [item]
+            };
+        } else {
+            const g = dailyGroups[dateKey];
+            g.min = Math.min(g.min, item.main.temp_min);
+            g.max = Math.max(g.max, item.main.temp_max);
+            g.pop = Math.max(g.pop, item.pop || 0);
+            g.items.push(item);
+
+            if (item.dt_txt.includes("12:00:00")) {
+                g.icon = item.weather[0].icon;
+                g.description = item.weather[0].description;
+                g.wind = item.wind.speed;
+            }
+        }
+    });
+
+    const days = Object.values(dailyGroups).slice(0, 5);
+    if (!selectedForecastDate || !dailyGroups[selectedForecastDate]) {
+        selectedForecastDate = days[0]?.dateKey;
+    }
+
+    grid.innerHTML = "";
+    const todayStr = new Date().toDateString();
+
+    days.forEach((day, idx) => {
+        const dateObj = new Date(day.dt * 1000);
+        const isToday = dateObj.toDateString() === todayStr;
+        const dayName = isToday ? "Today" : dateObj.toLocaleDateString("en-US", { weekday: "short" });
+        const dateLabel = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+        const card = document.createElement("div");
+        card.className = `ext-day-card${day.dateKey === selectedForecastDate ? " active" : ""}`;
+        card.style.animationDelay = `${idx * 0.06}s`;
+
+        card.innerHTML = `
+            <div class="ext-day-name">${dayName}</div>
+            <div class="ext-day-date">${dateLabel}</div>
+            <img src="https://openweathermap.org/img/wn/${day.icon}@2x.png" alt="${day.description}">
+            <div class="ext-day-desc">${day.description}</div>
+            <div class="ext-temps">
+                <span>↑ ${Math.round(convertTemperature(day.max))}°</span>
+                <span class="low">↓ ${Math.round(convertTemperature(day.min))}°</span>
+            </div>
+            <div class="ext-stats">
+                <span>💧 ${Math.round(day.pop * 100)}%</span>
+                <span>💨 ${day.wind} m/s</span>
+            </div>
+        `;
+
+        card.addEventListener("click", () => {
+            selectedForecastDate = day.dateKey;
+            renderForecastPage(forecastData, weatherData);
+        });
+
+        grid.appendChild(card);
+    });
+
+    const activeDay = dailyGroups[selectedForecastDate];
+    if (activeDay) {
+        renderDayBreakdown(activeDay);
+    }
+}
+
+function renderDayBreakdown(dayGroup) {
+    const title = document.getElementById("breakdownTitle");
+    const grid = document.getElementById("dayBreakdownGrid");
+    if (!grid) return;
+
+    const dateLabel = new Date(dayGroup.dt * 1000).toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+    });
+
+    if (title) {
+        title.textContent = `Hourly Breakdown — ${dateLabel}`;
+    }
+
+    grid.innerHTML = "";
+
+    dayGroup.items.forEach((item, idx) => {
+        const time = new Date(item.dt * 1000).toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+        });
+
+        const card = document.createElement("div");
+        card.className = "breakdown-card";
+        card.style.animationDelay = `${idx * 0.04}s`;
+
+        card.innerHTML = `
+            <div class="breakdown-time">${time}</div>
+            <img src="https://openweathermap.org/img/wn/${item.weather[0].icon}@2x.png" alt="${item.weather[0].description}">
+            <div class="breakdown-temp">${formatTemperature(item.main.temp)}</div>
+            <div class="breakdown-desc">${item.weather[0].description}</div>
+            <div class="breakdown-meta">
+                <span>💧 ${Math.round((item.pop || 0) * 100)}%</span>
+                <span>💨 ${item.wind.speed} m/s</span>
+            </div>
+        `;
+
+        grid.appendChild(card);
     });
 }
 
