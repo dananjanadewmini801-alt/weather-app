@@ -519,60 +519,97 @@ function displayForecast(data) {
     const forecastContainer = document.getElementById("forecast");
     forecastContainer.innerHTML = "";
 
+    // Group forecast by date
     const dailyMap = {};
 
     data.list.forEach(item => {
         const dateKey = item.dt_txt.split(" ")[0];
+
         if (!dailyMap[dateKey]) {
             dailyMap[dateKey] = {
                 dt: item.dt,
                 min: item.main.temp_min,
                 max: item.main.temp_max,
+                pop: item.pop || 0,
                 icon: item.weather[0].icon,
-                description: item.weather[0].main
+                description: item.weather[0].description
             };
         } else {
-            dailyMap[dateKey].min = Math.min(dailyMap[dateKey].min, item.main.temp_min);
-            dailyMap[dateKey].max = Math.max(dailyMap[dateKey].max, item.main.temp_max);
+            const day = dailyMap[dateKey];
+            day.min = Math.min(day.min, item.main.temp_min);
+            day.max = Math.max(day.max, item.main.temp_max);
+            day.pop = Math.max(day.pop, item.pop || 0);
+
             if (item.dt_txt.includes("12:00:00")) {
-                dailyMap[dateKey].icon = item.weather[0].icon;
-                dailyMap[dateKey].description = item.weather[0].main;
+                day.icon = item.weather[0].icon;
+                day.description = item.weather[0].description;
             }
         }
     });
 
     const days = Object.values(dailyMap).slice(0, 3);
 
+    // Overall min/max for the range bars
+    const allMins = days.map(d => convertTemperature(d.min));
+    const allMaxs = days.map(d => convertTemperature(d.max));
+    const overallMin = Math.min(...allMins);
+    const overallMax = Math.max(...allMaxs);
+    const overallRange = Math.max(overallMax - overallMin, 1);
+
+    const todayString = new Date().toDateString();
+
     days.forEach((day, index) => {
         const date = new Date(day.dt * 1000);
-        const dayName = date.toLocaleDateString("en-US", { weekday: "long" });
-        const maxTemp = Math.round(convertTemperature(day.max));
-        const minTemp = Math.round(convertTemperature(day.min));
+        const isToday = date.toDateString() === todayString;
+
+        const dayName = isToday
+            ? "Today"
+            : date.toLocaleDateString("en-US", { weekday: "long" });
+
+        const dateLabel = date.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric"
+        });
+
+        const minTemp = convertTemperature(day.min);
+        const maxTemp = convertTemperature(day.max);
+
+        const barLeft = ((minTemp - overallMin) / overallRange) * 100;
+        const barWidth = Math.max(((maxTemp - minTemp) / overallRange) * 100, 10);
+
+        const popPercent = Math.round(day.pop * 100);
 
         const card = document.createElement("div");
-        card.className = "forecast-card";
+        card.className = `day-card${isToday ? " is-today" : ""}`;
+        card.style.animationDelay = `${index * 0.09}s`;
 
-        const tempPill = `
-            <div class="forecast-temp-pill">
-                <span>↑ ${maxTemp}°</span>
-                <span>↓ ${minTemp}°</span>
-            </div>
-        `;
+        card.innerHTML = `
+            <div class="day-top">
+                <div class="day-icon">
+                    <img src="https://openweathermap.org/img/wn/${day.icon}@2x.png" alt="${day.description}">
+                </div>
 
-        const infoBlock = `
-            <div class="forecast-info">
-                <img src="https://openweathermap.org/img/wn/${day.icon}@2x.png" alt="${day.description}">
-                <div>
-                    <div class="forecast-day">${dayName}</div>
-                    <div class="forecast-desc">${day.description}</div>
+                <div class="day-info">
+                    <div class="day-name">${dayName}</div>
+                    <div class="day-meta">${dateLabel} · <span>${day.description}</span></div>
+                </div>
+
+                <div class="day-pop" title="Chance of rain">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                    </svg>
+                    ${popPercent}%
                 </div>
             </div>
-        `;
 
-        // Alternate sides just like the design
-        card.innerHTML = index % 2 === 0
-            ? tempPill + infoBlock
-            : infoBlock + tempPill;
+            <div class="day-range">
+                <span class="range-min">${Math.round(minTemp)}°</span>
+                <div class="range-track">
+                    <div class="range-fill" style="left: ${barLeft}%; width: ${barWidth}%;"></div>
+                </div>
+                <span class="range-max">${Math.round(maxTemp)}°</span>
+            </div>
+        `;
 
         forecastContainer.appendChild(card);
     });
