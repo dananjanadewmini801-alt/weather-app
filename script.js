@@ -911,15 +911,23 @@ document.querySelectorAll(".nav-item").forEach(btn => {
             switchPage("analytics");
         } else if (section === "calendar") {
             switchPage("calendar");
+        } else if (section === "settings") {
+            switchPage("settings");
         }
     });
 });
 
 // Auto-load default city on startup
 window.addEventListener("DOMContentLoaded", () => {
+    const savedUnit = localStorage.getItem("preferredUnit");
+    if (savedUnit === "F") {
+        currentUnit = "F";
+        unitToggle.textContent = "°F / °C";
+    }
     renderSavedCities();
     const saved = getSavedCities();
-    cityInput.value = localStorage.getItem("lastCity") || saved[0] || "Colombo";
+    const defaultCity = localStorage.getItem("defaultCity");
+    cityInput.value = defaultCity || localStorage.getItem("lastCity") || saved[0] || "Colombo";
     searchWeather();
 });
 // ======================================
@@ -1268,6 +1276,7 @@ const locationsPage = document.getElementById("locationsPage");
 
 const analyticsPage = document.getElementById("analyticsPage");
 const calendarPage = document.getElementById("calendarPage");
+const settingsPage = document.getElementById("settingsPage");
 
 function switchPage(section) {
     if (!weatherContent) return;
@@ -1277,6 +1286,7 @@ function switchPage(section) {
     locationsPage?.classList.add("hidden");
     analyticsPage?.classList.add("hidden");
     calendarPage?.classList.add("hidden");
+    settingsPage?.classList.add("hidden");
 
     if (section === "forecast") {
         forecastPage?.classList.remove("hidden");
@@ -1296,6 +1306,9 @@ function switchPage(section) {
         if (lastForecastData && lastWeatherData) {
             renderCalendarPage(lastForecastData, lastWeatherData);
         }
+    } else if (section === "settings") {
+        settingsPage?.classList.remove("hidden");
+        renderSettingsPage();
     } else {
         if (lastWeatherData) {
             weatherContent.classList.remove("hidden");
@@ -1779,3 +1792,88 @@ function switchPage(section) {
         `;
         }
     }
+
+// ======================================
+// 23. DEDICATED SETTINGS PAGE (SPA)
+// ======================================
+
+const setUnitC = document.getElementById("setUnitC");
+const setUnitF = document.getElementById("setUnitF");
+const defaultCityInput = document.getElementById("defaultCityInput");
+const saveDefaultCityBtn = document.getElementById("saveDefaultCityBtn");
+const effectsToggle = document.getElementById("effectsToggle");
+const clearSavedCitiesBtn = document.getElementById("clearSavedCitiesBtn");
+const settingsStatus = document.getElementById("settingsStatus");
+
+function showSettingsStatus(msg) {
+    if (!settingsStatus) return;
+    settingsStatus.textContent = msg;
+    setTimeout(() => {
+        if (settingsStatus.textContent === msg) settingsStatus.textContent = "";
+    }, 2800);
+}
+
+function renderSettingsPage() {
+    if (setUnitC && setUnitF) {
+        setUnitC.classList.toggle("active", currentUnit === "C");
+        setUnitF.classList.toggle("active", currentUnit === "F");
+    }
+
+    if (defaultCityInput) {
+        defaultCityInput.value = localStorage.getItem("defaultCity") || "Colombo";
+    }
+
+    if (effectsToggle) {
+        const enabled = localStorage.getItem("weatherEffectsEnabled") !== "false";
+        effectsToggle.checked = enabled;
+        const fx = document.getElementById("weatherEffects");
+        if (fx) fx.style.display = enabled ? "block" : "none";
+    }
+
+    const savedCountText = document.getElementById("savedCountText");
+    if (savedCountText) {
+        const count = getSavedCities().length;
+        savedCountText.textContent = `You have ${count} saved ${count === 1 ? "city" : "cities"}.`;
+    }
+}
+
+function applyUnitFromSettings(unit) {
+    if (currentUnit === unit) return;
+    localStorage.setItem("preferredUnit", unit);
+    toggleTemperature();
+    renderSettingsPage();
+    showSettingsStatus(`Temperature unit set to °${unit}.`);
+}
+
+if (setUnitC && setUnitF) {
+    setUnitC.addEventListener("click", () => applyUnitFromSettings("C"));
+    setUnitF.addEventListener("click", () => applyUnitFromSettings("F"));
+}
+
+if (saveDefaultCityBtn && defaultCityInput) {
+    saveDefaultCityBtn.addEventListener("click", () => {
+        const city = defaultCityInput.value.trim();
+        if (!city) return;
+        localStorage.setItem("defaultCity", city);
+        showSettingsStatus(`Default startup city saved as "${city}".`);
+    });
+}
+
+if (effectsToggle) {
+    effectsToggle.addEventListener("change", () => {
+        const enabled = effectsToggle.checked;
+        localStorage.setItem("weatherEffectsEnabled", String(enabled));
+        const fx = document.getElementById("weatherEffects");
+        if (fx) fx.style.display = enabled ? "block" : "none";
+        showSettingsStatus(`Weather effects ${enabled ? "enabled" : "disabled"}.`);
+    });
+}
+
+if (clearSavedCitiesBtn) {
+    clearSavedCitiesBtn.addEventListener("click", () => {
+        localStorage.removeItem("savedCities");
+        renderSavedCities();
+        renderSettingsPage();
+        showSettingsStatus("All saved cities cleared.");
+    });
+}
