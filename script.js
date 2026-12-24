@@ -1275,6 +1275,22 @@ const analyticsPage = document.getElementById("analyticsPage");
 const calendarPage = document.getElementById("calendarPage");
 const settingsPage = document.getElementById("settingsPage");
 
+const PAGE_ANIMATIONS = [
+    "anim-home",
+    "anim-forecast",
+    "anim-locations",
+    "anim-analytics",
+    "anim-calendar",
+    "anim-settings"
+];
+
+function animatePageEnter(el, animClass) {
+    if (!el || !animClass) return;
+    el.classList.remove(...PAGE_ANIMATIONS);
+    void el.offsetWidth; // Force reflow to replay animation
+    el.classList.add(animClass);
+}
+
 function switchPage(section) {
     if (!weatherContent) return;
 
@@ -1285,93 +1301,110 @@ function switchPage(section) {
     calendarPage?.classList.add("hidden");
     settingsPage?.classList.add("hidden");
 
+    let activeEl = null;
+    let animClass = "anim-home";
+
     if (section === "forecast") {
+        activeEl = forecastPage;
+        animClass = "anim-forecast";
         forecastPage?.classList.remove("hidden");
         if (lastForecastData && lastWeatherData) {
             renderForecastPage(lastForecastData, lastWeatherData);
         }
     } else if (section === "locations") {
+        activeEl = locationsPage;
+        animClass = "anim-locations";
         locationsPage?.classList.remove("hidden");
         renderLocationsPage();
     } else if (section === "analytics") {
+        activeEl = analyticsPage;
+        animClass = "anim-analytics";
         analyticsPage?.classList.remove("hidden");
         if (lastForecastData && lastWeatherData) {
             renderAnalyticsPage(lastForecastData, lastWeatherData);
         }
     } else if (section === "calendar") {
+        activeEl = calendarPage;
+        animClass = "anim-calendar";
         calendarPage?.classList.remove("hidden");
         if (lastForecastData && lastWeatherData) {
             renderCalendarPage(lastForecastData, lastWeatherData);
         }
     } else if (section === "settings") {
+        activeEl = settingsPage;
+        animClass = "anim-settings";
         settingsPage?.classList.remove("hidden");
         renderSettingsPage();
     } else {
         if (lastWeatherData) {
+            activeEl = weatherContent;
+            animClass = "anim-home";
             weatherContent.classList.remove("hidden");
         }
     }
+
+    animatePageEnter(activeEl, animClass);
 }
 
-    function renderForecastPage(forecastData, weatherData) {
-        const cityTitle = document.getElementById("forecastPageCity");
-        const grid = document.getElementById("extendedForecastGrid");
-        if (!grid) return;
+function renderForecastPage(forecastData, weatherData) {
+    const cityTitle = document.getElementById("forecastPageCity");
+    const grid = document.getElementById("extendedForecastGrid");
+    if (!grid) return;
 
-        if (cityTitle && weatherData) {
-            cityTitle.textContent = `${weatherData.name}, ${weatherData.sys.country} — 5-Day Forecast`;
-        }
+    if (cityTitle && weatherData) {
+        cityTitle.textContent = `${weatherData.name}, ${weatherData.sys.country} — 5-Day Forecast`;
+    }
 
-        const dailyGroups = {};
+    const dailyGroups = {};
 
-        forecastData.list.forEach(item => {
-            const dateKey = item.dt_txt.split(" ")[0];
-            if (!dailyGroups[dateKey]) {
-                dailyGroups[dateKey] = {
-                    dateKey,
-                    dt: item.dt,
-                    min: item.main.temp_min,
-                    max: item.main.temp_max,
-                    pop: item.pop || 0,
-                    wind: item.wind.speed,
-                    icon: item.weather[0].icon,
-                    description: item.weather[0].description,
-                    items: [item]
-                };
-            } else {
-                const g = dailyGroups[dateKey];
-                g.min = Math.min(g.min, item.main.temp_min);
-                g.max = Math.max(g.max, item.main.temp_max);
-                g.pop = Math.max(g.pop, item.pop || 0);
-                g.items.push(item);
+    forecastData.list.forEach(item => {
+        const dateKey = item.dt_txt.split(" ")[0];
+        if (!dailyGroups[dateKey]) {
+            dailyGroups[dateKey] = {
+                dateKey,
+                dt: item.dt,
+                min: item.main.temp_min,
+                max: item.main.temp_max,
+                pop: item.pop || 0,
+                wind: item.wind.speed,
+                icon: item.weather[0].icon,
+                description: item.weather[0].description,
+                items: [item]
+            };
+        } else {
+            const g = dailyGroups[dateKey];
+            g.min = Math.min(g.min, item.main.temp_min);
+            g.max = Math.max(g.max, item.main.temp_max);
+            g.pop = Math.max(g.pop, item.pop || 0);
+            g.items.push(item);
 
-                if (item.dt_txt.includes("12:00:00")) {
-                    g.icon = item.weather[0].icon;
-                    g.description = item.weather[0].description;
-                    g.wind = item.wind.speed;
-                }
+            if (item.dt_txt.includes("12:00:00")) {
+                g.icon = item.weather[0].icon;
+                g.description = item.weather[0].description;
+                g.wind = item.wind.speed;
             }
-        });
-
-        const days = Object.values(dailyGroups).slice(0, 5);
-        if (!selectedForecastDate || !dailyGroups[selectedForecastDate]) {
-            selectedForecastDate = days[0]?.dateKey;
         }
+    });
 
-        grid.innerHTML = "";
-        const todayStr = new Date().toDateString();
+    const days = Object.values(dailyGroups).slice(0, 5);
+    if (!selectedForecastDate || !dailyGroups[selectedForecastDate]) {
+        selectedForecastDate = days[0]?.dateKey;
+    }
 
-        days.forEach((day, idx) => {
-            const dateObj = new Date(day.dt * 1000);
-            const isToday = dateObj.toDateString() === todayStr;
-            const dayName = isToday ? "Today" : dateObj.toLocaleDateString("en-US", { weekday: "short" });
-            const dateLabel = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    grid.innerHTML = "";
+    const todayStr = new Date().toDateString();
 
-            const card = document.createElement("div");
-            card.className = `ext-day-card${day.dateKey === selectedForecastDate ? " active" : ""}`;
-            card.style.animationDelay = `${idx * 0.06}s`;
+    days.forEach((day, idx) => {
+        const dateObj = new Date(day.dt * 1000);
+        const isToday = dateObj.toDateString() === todayStr;
+        const dayName = isToday ? "Today" : dateObj.toLocaleDateString("en-US", { weekday: "short" });
+        const dateLabel = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-            card.innerHTML = `
+        const card = document.createElement("div");
+        card.className = `ext-day-card${day.dateKey === selectedForecastDate ? " active" : ""}`;
+        card.style.animationDelay = `${idx * 0.06}s`;
+
+        card.innerHTML = `
             <div class="ext-day-name">${dayName}</div>
             <div class="ext-day-date">${dateLabel}</div>
             <img src="https://openweathermap.org/img/wn/${day.icon}@2x.png" alt="${day.description}">
@@ -1386,48 +1419,48 @@ function switchPage(section) {
             </div>
         `;
 
-            card.addEventListener("click", () => {
-                selectedForecastDate = day.dateKey;
-                renderForecastPage(forecastData, weatherData);
-            });
-
-            grid.appendChild(card);
+        card.addEventListener("click", () => {
+            selectedForecastDate = day.dateKey;
+            renderForecastPage(forecastData, weatherData);
         });
 
-        const activeDay = dailyGroups[selectedForecastDate];
-        if (activeDay) {
-            renderDayBreakdown(activeDay);
-        }
+        grid.appendChild(card);
+    });
+
+    const activeDay = dailyGroups[selectedForecastDate];
+    if (activeDay) {
+        renderDayBreakdown(activeDay);
+    }
+}
+
+function renderDayBreakdown(dayGroup) {
+    const title = document.getElementById("breakdownTitle");
+    const grid = document.getElementById("dayBreakdownGrid");
+    if (!grid) return;
+
+    const dateLabel = new Date(dayGroup.dt * 1000).toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+    });
+
+    if (title) {
+        title.textContent = `Hourly Breakdown — ${dateLabel}`;
     }
 
-    function renderDayBreakdown(dayGroup) {
-        const title = document.getElementById("breakdownTitle");
-        const grid = document.getElementById("dayBreakdownGrid");
-        if (!grid) return;
+    grid.innerHTML = "";
 
-        const dateLabel = new Date(dayGroup.dt * 1000).toLocaleDateString("en-US", {
-            weekday: "long",
-            month: "short",
-            day: "numeric"
+    dayGroup.items.forEach((item, idx) => {
+        const time = new Date(item.dt * 1000).toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
         });
 
-        if (title) {
-            title.textContent = `Hourly Breakdown — ${dateLabel}`;
-        }
+        const card = document.createElement("div");
+        card.className = "breakdown-card";
+        card.style.animationDelay = `${idx * 0.04}s`;
 
-        grid.innerHTML = "";
-
-        dayGroup.items.forEach((item, idx) => {
-            const time = new Date(item.dt * 1000).toLocaleTimeString("en-US", {
-                hour: "numeric",
-                minute: "2-digit"
-            });
-
-            const card = document.createElement("div");
-            card.className = "breakdown-card";
-            card.style.animationDelay = `${idx * 0.04}s`;
-
-            card.innerHTML = `
+        card.innerHTML = `
             <div class="breakdown-time">${time}</div>
             <img src="https://openweathermap.org/img/wn/${item.weather[0].icon}@2x.png" alt="${item.weather[0].description}">
             <div class="breakdown-temp">${formatTemperature(item.main.temp)}</div>
@@ -1438,68 +1471,68 @@ function switchPage(section) {
             </div>
         `;
 
-            grid.appendChild(card);
-        });
-    }
-    // ======================================
-    // 20. DEDICATED LOCATIONS PAGE (SPA)
-    // ======================================
+        grid.appendChild(card);
+    });
+}
+// ======================================
+// 20. DEDICATED LOCATIONS PAGE (SPA)
+// ======================================
 
-    const locationsAddBtn = document.getElementById("locationsAddBtn");
+const locationsAddBtn = document.getElementById("locationsAddBtn");
 
-    if (locationsAddBtn) {
-        locationsAddBtn.addEventListener("click", openAddCityModal);
-    }
+if (locationsAddBtn) {
+    locationsAddBtn.addEventListener("click", openAddCityModal);
+}
 
-    async function renderLocationsPage() {
-        const grid = document.getElementById("locationsGrid");
-        if (!grid) return;
+async function renderLocationsPage() {
+    const grid = document.getElementById("locationsGrid");
+    if (!grid) return;
 
-        const cities = getSavedCities();
-        grid.innerHTML = "";
+    const cities = getSavedCities();
+    grid.innerHTML = "";
 
-        if (cities.length === 0) {
-            grid.innerHTML = `
+    if (cities.length === 0) {
+        grid.innerHTML = `
             <div class="locations-empty">
                 <p>No saved cities yet. Add your favorite cities to monitor their weather!</p>
                 <button type="button" class="pill-btn" onclick="openAddCityModal()">+ Add Your First City</button>
             </div>
         `;
-            return;
-        }
+        return;
+    }
 
-        grid.innerHTML = `<p style="color: var(--text-muted); font-weight: 600;">Loading saved locations...</p>`;
+    grid.innerHTML = `<p style="color: var(--text-muted); font-weight: 600;">Loading saved locations...</p>`;
 
-        const results = await Promise.all(
-            cities.map(async city => {
-                try {
-                    const res = await fetch(
-                        `${CURRENT_URL}?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`
-                    );
-                    if (!res.ok) return { city, error: true };
-                    return { city, data: await res.json() };
-                } catch {
-                    return { city, error: true };
-                }
-            })
-        );
+    const results = await Promise.all(
+        cities.map(async city => {
+            try {
+                const res = await fetch(
+                    `${CURRENT_URL}?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`
+                );
+                if (!res.ok) return { city, error: true };
+                return { city, data: await res.json() };
+            } catch {
+                return { city, error: true };
+            }
+        })
+    );
 
-        grid.innerHTML = "";
+    grid.innerHTML = "";
 
-        results.forEach((item, idx) => {
-            const card = document.createElement("div");
-            card.className = "location-card";
-            card.style.animationDelay = `${idx * 0.06}s`;
+    results.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "location-card";
+        card.style.animationDelay = `${idx * 0.06}s`;
 
-            if (item.error || !item.data) {
-                card.innerHTML = `
+        if (item.error || !item.data) {
+            card.innerHTML = `
                 <button class="location-remove" title="Remove">×</button>
                 <div class="location-card-city">${item.city}</div>
                 <p style="margin-top: 10px; font-size: 13px; color: var(--text-muted);">Unable to load weather data.</p>
             `;
-            } else {
-                const d = item.data;
-                card.innerHTML = `
+        } else {
+            const d = item.data;
+            card.innerHTML = `
                 <button class="location-remove" title="Remove">×</button>
                 <div class="location-card-top">
                     <div>
@@ -1516,55 +1549,55 @@ function switchPage(section) {
                     <span>💧 ${d.main.humidity}% · 💨 ${d.wind.speed} m/s</span>
                 </div>
             `;
-            }
-
-            card.addEventListener("click", e => {
-                if (e.target.closest(".location-remove")) {
-                    const updated = getSavedCities().filter(c => c !== item.city);
-                    localStorage.setItem("savedCities", JSON.stringify(updated));
-                    renderSavedCities();
-                    renderLocationsPage();
-                    return;
-                }
-
-                cityInput.value = item.city;
-                document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-                document.querySelector('.nav-item[data-section="home"]')?.classList.add("active");
-                switchPage("home");
-                searchWeather();
-            });
-
-            grid.appendChild(card);
-        });
-    }
-    // ======================================
-    // 21. DEDICATED ANALYTICS PAGE (SPA)
-    // ======================================
-
-    function renderAnalyticsPage(forecastData, weatherData) {
-        const title = document.getElementById("analyticsCityTitle");
-        const kpiContainer = document.getElementById("analyticsKpis");
-        const chartContainer = document.getElementById("analyticsTempChart");
-        const barsContainer = document.getElementById("analyticsHumidityBars");
-        if (!kpiContainer || !chartContainer || !barsContainer) return;
-
-        if (title && weatherData) {
-            title.textContent = `${weatherData.name}, ${weatherData.sys.country} — Analytics`;
         }
 
-        const slots = forecastData.list.slice(0, 8);
-        const temps = slots.map(s => convertTemperature(s.main.temp));
-        const feels = slots.map(s => convertTemperature(s.main.feels_like));
-        const humidities = slots.map(s => s.main.humidity);
-        const winds = slots.map(s => s.wind.speed);
-        const pops = slots.map(s => Math.round((s.pop || 0) * 100));
+        card.addEventListener("click", e => {
+            if (e.target.closest(".location-remove")) {
+                const updated = getSavedCities().filter(c => c !== item.city);
+                localStorage.setItem("savedCities", JSON.stringify(updated));
+                renderSavedCities();
+                renderLocationsPage();
+                return;
+            }
 
-        const avgTemp = Math.round(temps.reduce((a, b) => a + b, 0) / temps.length);
-        const maxWind = Math.max(...winds).toFixed(1);
-        const avgHumidity = Math.round(humidities.reduce((a, b) => a + b, 0) / humidities.length);
-        const maxRain = Math.max(...pops);
+            cityInput.value = item.city;
+            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+            document.querySelector('.nav-item[data-section="home"]')?.classList.add("active");
+            switchPage("home");
+            searchWeather();
+        });
 
-        kpiContainer.innerHTML = `
+        grid.appendChild(card);
+    });
+}
+// ======================================
+// 21. DEDICATED ANALYTICS PAGE (SPA)
+// ======================================
+
+function renderAnalyticsPage(forecastData, weatherData) {
+    const title = document.getElementById("analyticsCityTitle");
+    const kpiContainer = document.getElementById("analyticsKpis");
+    const chartContainer = document.getElementById("analyticsTempChart");
+    const barsContainer = document.getElementById("analyticsHumidityBars");
+    if (!kpiContainer || !chartContainer || !barsContainer) return;
+
+    if (title && weatherData) {
+        title.textContent = `${weatherData.name}, ${weatherData.sys.country} — Analytics`;
+    }
+
+    const slots = forecastData.list.slice(0, 8);
+    const temps = slots.map(s => convertTemperature(s.main.temp));
+    const feels = slots.map(s => convertTemperature(s.main.feels_like));
+    const humidities = slots.map(s => s.main.humidity);
+    const winds = slots.map(s => s.wind.speed);
+    const pops = slots.map(s => Math.round((s.pop || 0) * 100));
+
+    const avgTemp = Math.round(temps.reduce((a, b) => a + b, 0) / temps.length);
+    const maxWind = Math.max(...winds).toFixed(1);
+    const avgHumidity = Math.round(humidities.reduce((a, b) => a + b, 0) / humidities.length);
+    const maxRain = Math.max(...pops);
+
+    kpiContainer.innerHTML = `
         <div class="kpi-card">
             <span class="kpi-label">24h Avg Temp</span>
             <div class="kpi-value">${avgTemp}°${currentUnit}</div>
@@ -1587,56 +1620,56 @@ function switchPage(section) {
         </div>
     `;
 
-        // Dual Line SVG Chart (Actual vs Feels Like)
-        const width = 520;
-        const height = 185;
-        const padX = 28;
-        const padTop = 28;
-        const padBottom = 30;
+    // Dual Line SVG Chart (Actual vs Feels Like)
+    const width = 520;
+    const height = 185;
+    const padX = 28;
+    const padTop = 28;
+    const padBottom = 30;
 
-        const allVals = [...temps, ...feels];
-        const minV = Math.min(...allVals);
-        const maxV = Math.max(...allVals);
-        const range = Math.max(maxV - minV, 1);
+    const allVals = [...temps, ...feels];
+    const minV = Math.min(...allVals);
+    const maxV = Math.max(...allVals);
+    const range = Math.max(maxV - minV, 1);
 
-        const buildCoords = arr =>
-            arr.map((val, i) => ({
-                x: padX + (i / (arr.length - 1)) * (width - padX * 2),
-                y: padTop + (1 - (val - minV) / range) * (height - padTop - padBottom),
-                val: Math.round(val),
-                label: new Date(slots[i].dt * 1000)
-                    .toLocaleTimeString("en-US", { hour: "numeric", hour12: true })
-                    .toLowerCase()
-            }));
+    const buildCoords = arr =>
+        arr.map((val, i) => ({
+            x: padX + (i / (arr.length - 1)) * (width - padX * 2),
+            y: padTop + (1 - (val - minV) / range) * (height - padTop - padBottom),
+            val: Math.round(val),
+            label: new Date(slots[i].dt * 1000)
+                .toLocaleTimeString("en-US", { hour: "numeric", hour12: true })
+                .toLowerCase()
+        }));
 
-        const buildPath = coords => {
-            let d = `M ${coords[0].x} ${coords[0].y}`;
-            for (let i = 0; i < coords.length - 1; i++) {
-                const p0 = coords[i];
-                const p1 = coords[i + 1];
-                const cp1x = p0.x + (p1.x - p0.x) * 0.45;
-                const cp2x = p0.x + (p1.x - p0.x) * 0.55;
-                d += ` C ${cp1x} ${p0.y}, ${cp2x} ${p1.y}, ${p1.x} ${p1.y}`;
-            }
-            return d;
-        };
+    const buildPath = coords => {
+        let d = `M ${coords[0].x} ${coords[0].y}`;
+        for (let i = 0; i < coords.length - 1; i++) {
+            const p0 = coords[i];
+            const p1 = coords[i + 1];
+            const cp1x = p0.x + (p1.x - p0.x) * 0.45;
+            const cp2x = p0.x + (p1.x - p0.x) * 0.55;
+            d += ` C ${cp1x} ${p0.y}, ${cp2x} ${p1.y}, ${p1.x} ${p1.y}`;
+        }
+        return d;
+    };
 
-        const actualCoords = buildCoords(temps);
-        const feelsCoords = buildCoords(feels);
-        const actualPath = buildPath(actualCoords);
-        const feelsPath = buildPath(feelsCoords);
+    const actualCoords = buildCoords(temps);
+    const feelsCoords = buildCoords(feels);
+    const actualPath = buildPath(actualCoords);
+    const feelsPath = buildPath(feelsCoords);
 
-        const labelsHtml = actualCoords
-            .map(
-                c => `
+    const labelsHtml = actualCoords
+        .map(
+            c => `
         <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" fill="#2F6BFF" font-size="11" font-weight="700">${c.val}°</text>
         <circle cx="${c.x}" cy="${c.y}" r="3.5" fill="#ffffff" stroke="#2F6BFF" stroke-width="2" />
         <text x="${c.x}" y="${height - 8}" text-anchor="middle" fill="#5E5A52" font-size="10.5" font-weight="600">${c.label}</text>
     `
-            )
-            .join("");
+        )
+        .join("");
 
-        chartContainer.innerHTML = `
+    chartContainer.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" style="width: 100%; height: auto; display: block;">
             <path d="${feelsPath}" fill="none" stroke="#1E1E1C" stroke-width="2" stroke-dasharray="5 4" opacity="0.65" />
             <path d="${actualPath}" fill="none" stroke="#2F6BFF" stroke-width="2.6" stroke-linecap="round" />
@@ -1644,136 +1677,136 @@ function switchPage(section) {
         </svg>
     `;
 
-        // Humidity & Wind Bars
-        barsContainer.innerHTML = "";
-        slots.forEach((slot, i) => {
-            const time = new Date(slot.dt * 1000)
-                .toLocaleTimeString("en-US", { hour: "numeric", hour12: true })
-                .toLowerCase();
+    // Humidity & Wind Bars
+    barsContainer.innerHTML = "";
+    slots.forEach((slot, i) => {
+        const time = new Date(slot.dt * 1000)
+            .toLocaleTimeString("en-US", { hour: "numeric", hour12: true })
+            .toLowerCase();
 
-            const row = document.createElement("div");
-            row.className = "metric-row";
-            row.innerHTML = `
+        const row = document.createElement("div");
+        row.className = "metric-row";
+        row.innerHTML = `
             <span class="metric-time">${time}</span>
             <div class="metric-track">
                 <div class="metric-fill" style="width: ${slot.main.humidity}%; animation-delay: ${i * 0.05}s"></div>
             </div>
             <span class="metric-val">${slot.main.humidity}% · ${slot.wind.speed}m/s</span>
         `;
-            barsContainer.appendChild(row);
+        barsContainer.appendChild(row);
+    });
+}
+// ======================================
+// 22. DEDICATED CALENDAR PAGE (SPA)
+// ======================================
+
+let selectedCalendarDate = null;
+
+function renderCalendarPage(forecastData, weatherData) {
+    const title = document.getElementById("calendarTitle");
+    const badge = document.getElementById("calendarCityBadge");
+    const grid = document.getElementById("calendarGrid");
+    const detailCard = document.getElementById("calendarDayDetail");
+    if (!grid || !detailCard) return;
+
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+
+    if (title) {
+        title.textContent = now.toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric"
         });
     }
-    // ======================================
-    // 22. DEDICATED CALENDAR PAGE (SPA)
-    // ======================================
 
-    let selectedCalendarDate = null;
+    if (badge && weatherData) {
+        badge.textContent = `${weatherData.name}, ${weatherData.sys.country}`;
+    }
 
-    function renderCalendarPage(forecastData, weatherData) {
-        const title = document.getElementById("calendarTitle");
-        const badge = document.getElementById("calendarCityBadge");
-        const grid = document.getElementById("calendarGrid");
-        const detailCard = document.getElementById("calendarDayDetail");
-        if (!grid || !detailCard) return;
-
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth();
-
-        if (title) {
-            title.textContent = now.toLocaleDateString("en-US", {
-                month: "long",
-                year: "numeric"
-            });
-        }
-
-        if (badge && weatherData) {
-            badge.textContent = `${weatherData.name}, ${weatherData.sys.country}`;
-        }
-
-        // Map forecast by YYYY-MM-DD
-        const dailyMap = {};
-        forecastData.list.forEach(item => {
-            const key = item.dt_txt.split(" ")[0];
-            if (!dailyMap[key]) {
-                dailyMap[key] = {
-                    dateKey: key,
-                    dt: item.dt,
-                    min: item.main.temp_min,
-                    max: item.main.temp_max,
-                    pop: item.pop || 0,
-                    wind: item.wind.speed,
-                    humidity: item.main.humidity,
-                    icon: item.weather[0].icon,
-                    description: item.weather[0].description
-                };
-            } else {
-                const d = dailyMap[key];
-                d.min = Math.min(d.min, item.main.temp_min);
-                d.max = Math.max(d.max, item.main.temp_max);
-                d.pop = Math.max(d.pop, item.pop || 0);
-                if (item.dt_txt.includes("12:00:00")) {
-                    d.icon = item.weather[0].icon;
-                    d.description = item.weather[0].description;
-                }
+    // Map forecast by YYYY-MM-DD
+    const dailyMap = {};
+    forecastData.list.forEach(item => {
+        const key = item.dt_txt.split(" ")[0];
+        if (!dailyMap[key]) {
+            dailyMap[key] = {
+                dateKey: key,
+                dt: item.dt,
+                min: item.main.temp_min,
+                max: item.main.temp_max,
+                pop: item.pop || 0,
+                wind: item.wind.speed,
+                humidity: item.main.humidity,
+                icon: item.weather[0].icon,
+                description: item.weather[0].description
+            };
+        } else {
+            const d = dailyMap[key];
+            d.min = Math.min(d.min, item.main.temp_min);
+            d.max = Math.max(d.max, item.main.temp_max);
+            d.pop = Math.max(d.pop, item.pop || 0);
+            if (item.dt_txt.includes("12:00:00")) {
+                d.icon = item.weather[0].icon;
+                d.description = item.weather[0].description;
             }
-        });
-
-        const firstDayOfMonth = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const todayKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
-        if (!selectedCalendarDate || !dailyMap[selectedCalendarDate]) {
-            selectedCalendarDate = dailyMap[todayKey] ? todayKey : Object.keys(dailyMap)[0];
         }
+    });
 
-        grid.innerHTML = "";
+    const firstDayOfMonth = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-        for (let i = 0; i < firstDayOfMonth; i++) {
-            const empty = document.createElement("div");
-            empty.className = "cal-cell empty";
-            grid.appendChild(empty);
-        }
+    if (!selectedCalendarDate || !dailyMap[selectedCalendarDate]) {
+        selectedCalendarDate = dailyMap[todayKey] ? todayKey : Object.keys(dailyMap)[0];
+    }
 
-        for (let day = 1; day <= daysInMonth; day++) {
-            const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-            const weather = dailyMap[dateKey];
+    grid.innerHTML = "";
 
-            const cell = document.createElement("div");
-            cell.className = "cal-cell";
-            if (dateKey === todayKey) cell.classList.add("is-today");
-            if (weather) cell.classList.add("has-weather");
-            if (dateKey === selectedCalendarDate) cell.classList.add("selected");
+    for (let i = 0; i < firstDayOfMonth; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-cell empty";
+        grid.appendChild(empty);
+    }
 
-            cell.innerHTML = `
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const weather = dailyMap[dateKey];
+
+        const cell = document.createElement("div");
+        cell.className = "cal-cell";
+        if (dateKey === todayKey) cell.classList.add("is-today");
+        if (weather) cell.classList.add("has-weather");
+        if (dateKey === selectedCalendarDate) cell.classList.add("selected");
+
+        cell.innerHTML = `
             <span class="cal-day-num">${day}</span>
             ${weather
-                    ? `<div class="cal-weather">
+                ? `<div class="cal-weather">
                         <img src="https://openweathermap.org/img/wn/${weather.icon}.png" alt="${weather.description}">
                         <span class="cal-temp">${Math.round(convertTemperature(weather.max))}°</span>
                        </div>`
-                    : ""
-                }
+                : ""
+            }
         `;
 
-            if (weather) {
-                cell.addEventListener("click", () => {
-                    selectedCalendarDate = dateKey;
-                    renderCalendarPage(forecastData, weatherData);
-                });
-            }
-
-            grid.appendChild(cell);
+        if (weather) {
+            cell.addEventListener("click", () => {
+                selectedCalendarDate = dateKey;
+                renderCalendarPage(forecastData, weatherData);
+            });
         }
 
-        const active = dailyMap[selectedCalendarDate];
-        if (active) {
-            const label = new Date(active.dt * 1000).toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric"
-            });
-            detailCard.innerHTML = `
+        grid.appendChild(cell);
+    }
+
+    const active = dailyMap[selectedCalendarDate];
+    if (active) {
+        const label = new Date(active.dt * 1000).toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric"
+        });
+        detailCard.innerHTML = `
             <div class="cal-detail-left">
                 <img src="https://openweathermap.org/img/wn/${active.icon}@2x.png" alt="${active.description}">
                 <div>
@@ -1787,8 +1820,8 @@ function switchPage(section) {
                 <span>💨 ${active.wind} m/s</span>
             </div>
         `;
-        }
     }
+}
 
 // ======================================
 // 23. DEDICATED SETTINGS PAGE (SPA)
