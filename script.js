@@ -3,9 +3,6 @@
 // 1. API CONFIGURATION
 // ======================================
 
-// Add your NEW OpenWeatherMap API key here.
-// Do not share your API key publicly.
-
 const API_KEY = "9b6cdb6dd37ad8ae70f3fa6547b5ceaf";
 
 const CURRENT_URL =
@@ -1877,3 +1874,43 @@ if (clearSavedCitiesBtn) {
         showSettingsStatus("All saved cities cleared.");
     });
 }
+
+// ======================================
+// 24. BUTTON CLICK RIPPLE ANIMATION
+// ======================================
+
+document.addEventListener("click", e => {
+    const btn = e.target.closest(
+        ".pill-btn, #searchBtn, .gps-btn, .nav-item, .seg-btn, .modal-btn, .danger-btn, .city-chip, .add-city-card"
+    );
+    if (!btn) return;
+
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement("span");
+    ripple.className = "ripple-circle";
+    ripple.style.left = `${e.clientX - rect.left}px`;
+    ripple.style.top = `${e.clientY - rect.top}px`;
+
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+});
+
+// ======================================
+// 24. BUTTON CLICK RIPPLE ANIMATION
+// ======================================
+
+document.addEventListener("click", e => {
+    const btn = e.target.closest(
+        ".pill-btn, #searchBtn, .gps-btn, .nav-item, .seg-btn, .modal-btn, .danger-btn, .city-chip, .add-city-card"
+    );
+    if (!btn) return;
+
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement("span");
+    ripple.className = "ripple-circle";
+    ripple.style.left = `${e.clientX - rect.left}px`;
+    ripple.style.top = `${e.clientY - rect.top}px`;
+
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+});
