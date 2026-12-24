@@ -1014,10 +1014,21 @@ const fallbackCountries = {
     "India": ["Mumbai", "New Delhi", "Bengaluru", "Chennai", "Hyderabad", "Kolkata"],
     "Australia": ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide"],
     "Japan": ["Tokyo", "Osaka", "Kyoto", "Yokohama", "Sapporo"],
-    "United Arab Emirates": ["Dubai", "Abu Dhabi", "Sharjah"]
+    "United Arab Emirates": ["Dubai", "Abu Dhabi", "Sharjah"],
+    "New Zealand": ["Auckland", "Wellington", "Christchurch", "Hamilton", "Queenstown"]
 };
 
 let countryCitiesMap = { ...fallbackCountries };
+let countryIsoMap = {
+    "Sri Lanka": "LK",
+    "United States": "US",
+    "United Kingdom": "GB",
+    "India": "IN",
+    "Australia": "AU",
+    "Japan": "JP",
+    "United Arab Emirates": "AE",
+    "New Zealand": "NZ"
+};
 
 function populateCountries() {
     if (!countrySelect) return;
@@ -1049,14 +1060,19 @@ async function loadAllCountries() {
         if (!json.data || !Array.isArray(json.data)) return;
 
         const map = {};
+        const isoMap = {};
         json.data.forEach(entry => {
             if (entry.country && Array.isArray(entry.cities) && entry.cities.length) {
                 map[entry.country] = entry.cities;
+                if (entry.iso2) {
+                    isoMap[entry.country] = entry.iso2;
+                }
             }
         });
 
         if (Object.keys(map).length > 0) {
             countryCitiesMap = map;
+            countryIsoMap = { ...countryIsoMap, ...isoMap };
             populateCountries();
         }
     } catch {
@@ -1067,14 +1083,14 @@ async function loadAllCountries() {
 if (countrySelect && citySelect) {
     countrySelect.addEventListener("change", () => {
         const selectedCountry = countrySelect.value;
-        citySelect.innerHTML = `<option value="">Select City</option>`;
+        citySelect.innerHTML = `<option value="">City</option>`;
 
         if (!selectedCountry || !countryCitiesMap[selectedCountry]) {
             citySelect.disabled = true;
             return;
         }
 
-        const cities = [...countryCitiesMap[selectedCountry]].sort();
+        const cities = [...new Set(countryCitiesMap[selectedCountry])].sort();
         cities.forEach(city => {
             const opt = document.createElement("option");
             opt.value = city;
@@ -1087,9 +1103,11 @@ if (countrySelect && citySelect) {
 
     citySelect.addEventListener("change", () => {
         const selectedCity = citySelect.value;
+        const selectedCountry = countrySelect.value;
         if (!selectedCity) return;
 
-        cityInput.value = selectedCity;
+        const iso = countryIsoMap[selectedCountry];
+        cityInput.value = iso ? `${selectedCity},${iso}` : selectedCity;
         searchWeather();
     });
 
