@@ -75,7 +75,7 @@ function convertTemperature(celsius) {
 
 function formatTemperature(celsius) {
 
-    return `${Math.round(convertTemperature(celsius))}Â°${currentUnit}`;
+    return `${Math.round(convertTemperature(celsius))}°${currentUnit}`;
 
 }
 
@@ -229,25 +229,25 @@ async function searchWeather() {
 
 function getWeatherIcon(condition, iconCode) {
 
-    if (condition === "Clear") return "â˜€ï¸";
+    if (condition === "Clear") return "☀️";
 
-    if (condition === "Clouds") return "â˜ï¸";
+    if (condition === "Clouds") return "☁️";
 
-    if (condition === "Rain") return "ðŸŒ§ï¸";
+    if (condition === "Rain") return "🌧️";
 
-    if (condition === "Drizzle") return "ðŸŒ¦ï¸";
+    if (condition === "Drizzle") return "🌦️";
 
-    if (condition === "Thunderstorm") return "â›ˆï¸";
+    if (condition === "Thunderstorm") return "⛈️";
 
-    if (condition === "Snow") return "â„ï¸";
+    if (condition === "Snow") return "❄️";
 
     if (condition === "Mist" || condition === "Fog") {
-        return "ðŸŒ«ï¸";
+        return "🌫️";
     }
 
     return iconCode && iconCode.endsWith("n")
-        ? "ðŸŒ™"
-        : "ðŸŒ¤ï¸";
+        ? "🌙"
+        : "🌤️";
 
 }
 
@@ -454,7 +454,7 @@ function displayHourlyForecast(data) {
     const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${bottomY} L ${coords[0].x} ${bottomY} Z`;
 
     const dotsAndLabels = coords.map(c => `
-        <text x="${c.x}" y="${c.y - 12}" text-anchor="middle" fill="#1E1E1C" font-size="12" font-weight="600">${c.temp}Â°</text>
+        <text x="${c.x}" y="${c.y - 12}" text-anchor="middle" fill="#1E1E1C" font-size="12" font-weight="600">${c.temp}°</text>
         <circle cx="${c.x}" cy="${c.y}" r="4" fill="#ffffff" stroke="#2F6BFF" stroke-width="2.2" />
         <text x="${c.x}" y="${height - 8}" text-anchor="middle" fill="#5E5A52" font-size="11.5" font-weight="500">${c.label}</text>
     `).join("");
@@ -524,13 +524,13 @@ function displayChanceOfRain(data) {
 
     if (summary) {
         if (maxPop === 0) {
-            summary.textContent = "Dry conditions Â· Next 18h";
+            summary.textContent = "Dry conditions · Next 18h";
         } else if (maxPop < 30) {
-            summary.textContent = `Low chance Â· Peak at ${peakTime}`;
+            summary.textContent = `Low chance · Peak at ${peakTime}`;
         } else if (maxPop < 60) {
-            summary.textContent = `Moderate chance Â· Peak at ${peakTime}`;
+            summary.textContent = `Moderate chance · Peak at ${peakTime}`;
         } else {
-            summary.textContent = `High chance Â· Peak at ${peakTime}`;
+            summary.textContent = `High chance · Peak at ${peakTime}`;
         }
     }
 
@@ -615,7 +615,7 @@ function displayForecast(data) {
 
                 <div class="day-info">
                     <div class="day-name">${dayName}</div>
-                    <div class="day-meta">${dateLabel} Â· <span>${day.description}</span></div>
+                    <div class="day-meta">${dateLabel} · <span>${day.description}</span></div>
                 </div>
 
                 <div class="day-pop" title="Chance of rain">
@@ -627,11 +627,11 @@ function displayForecast(data) {
             </div>
 
             <div class="day-range">
-                <span class="range-min">${Math.round(minTemp)}Â°</span>
+                <span class="range-min">${Math.round(minTemp)}°</span>
                 <div class="range-track">
                     <div class="range-fill" style="left: ${barLeft}%; width: ${barWidth}%;"></div>
                 </div>
-                <span class="range-max">${Math.round(maxTemp)}Â°</span>
+                <span class="range-max">${Math.round(maxTemp)}°</span>
             </div>
         `;
 
@@ -652,7 +652,7 @@ function toggleTemperature() {
     // Update button text
 
     unitToggle.textContent =
-        currentUnit === "C" ? "Â°C / Â°F" : "Â°F / Â°C";
+        currentUnit === "C" ? "°C / °F" : "°F / °C";
 
 
     // Refresh weather information
@@ -900,7 +900,7 @@ function renderSavedCities() {
         pill.className = "saved-city-pill";
         pill.innerHTML = `
             <span>${city}</span>
-            <span class="remove-city" title="Remove">Ã—</span>
+            <span class="remove-city" title="Remove">×</span>
         `;
 
         pill.addEventListener("click", e => {
@@ -947,7 +947,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const savedUnit = localStorage.getItem("preferredUnit");
     if (savedUnit === "F") {
         currentUnit = "F";
-        unitToggle.textContent = "Â°F / Â°C";
+        unitToggle.textContent = "°F / °C";
     }
     const fx = document.getElementById("weatherEffects");
     if (fx && localStorage.getItem("weatherEffectsEnabled") === "false") {
@@ -1402,7 +1402,7 @@ function renderForecastPage(forecastData, weatherData) {
     if (!grid) return;
 
     if (cityTitle && weatherData) {
-        cityTitle.textContent = `${weatherData.name}, ${weatherData.sys.country} â€” 5-Day Forecast`;
+        cityTitle.textContent = `${weatherData.name}, ${weatherData.sys.country} — 5-Day Forecast`;
     }
 
     const dailyGroups = {};
@@ -1460,12 +1460,12 @@ function renderForecastPage(forecastData, weatherData) {
             <img src="https://openweathermap.org/img/wn/${day.icon}@2x.png" alt="${day.description}">
             <div class="ext-day-desc">${day.description}</div>
             <div class="ext-temps">
-                <span>â†‘ ${Math.round(convertTemperature(day.max))}Â°</span>
-                <span class="low">â†“ ${Math.round(convertTemperature(day.min))}Â°</span>
+                <span>↑ ${Math.round(convertTemperature(day.max))}°</span>
+                <span class="low">↓ ${Math.round(convertTemperature(day.min))}°</span>
             </div>
             <div class="ext-stats">
-                <span>ðŸ’§ ${Math.round(day.pop * 100)}%</span>
-                <span>ðŸ’¨ ${day.wind} m/s</span>
+                <span>💧 ${Math.round(day.pop * 100)}%</span>
+                <span>💨 ${day.wind} m/s</span>
             </div>
         `;
 
@@ -1495,7 +1495,7 @@ function renderDayBreakdown(dayGroup) {
     });
 
     if (title) {
-        title.textContent = `Hourly Breakdown â€” ${dateLabel}`;
+        title.textContent = `Hourly Breakdown — ${dateLabel}`;
     }
 
     grid.innerHTML = "";
@@ -1516,8 +1516,8 @@ function renderDayBreakdown(dayGroup) {
             <div class="breakdown-temp">${formatTemperature(item.main.temp)}</div>
             <div class="breakdown-desc">${item.weather[0].description}</div>
             <div class="breakdown-meta">
-                <span>ðŸ’§ ${Math.round((item.pop || 0) * 100)}%</span>
-                <span>ðŸ’¨ ${item.wind.speed} m/s</span>
+                <span>💧 ${Math.round((item.pop || 0) * 100)}%</span>
+                <span>💨 ${item.wind.speed} m/s</span>
             </div>
         `;
 
@@ -1576,14 +1576,14 @@ async function renderLocationsPage() {
 
         if (item.error || !item.data) {
             card.innerHTML = `
-                <button class="location-remove" title="Remove">Ã—</button>
+                <button class="location-remove" title="Remove">×</button>
                 <div class="location-card-city">${item.city}</div>
                 <p style="margin-top: 10px; font-size: 13px; color: var(--text-muted);">Unable to load weather data.</p>
             `;
         } else {
             const d = item.data;
             card.innerHTML = `
-                <button class="location-remove" title="Remove">Ã—</button>
+                <button class="location-remove" title="Remove">×</button>
                 <div class="location-card-top">
                     <div>
                         <div class="location-card-city">${d.name}</div>
@@ -1596,7 +1596,7 @@ async function renderLocationsPage() {
                 </div>
                 <div class="location-card-footer">
                     <span class="location-card-desc">${d.weather[0].description}</span>
-                    <span>ðŸ’§ ${d.main.humidity}% Â· ðŸ’¨ ${d.wind.speed} m/s</span>
+                    <span>💧 ${d.main.humidity}% · 💨 ${d.wind.speed} m/s</span>
                 </div>
             `;
         }
@@ -1632,7 +1632,7 @@ function renderAnalyticsPage(forecastData, weatherData) {
     if (!kpiContainer || !chartContainer || !barsContainer) return;
 
     if (title && weatherData) {
-        title.textContent = `${weatherData.name}, ${weatherData.sys.country} â€” Analytics`;
+        title.textContent = `${weatherData.name}, ${weatherData.sys.country} — Analytics`;
     }
 
     const slots = forecastData.list.slice(0, 8);
@@ -1650,8 +1650,8 @@ function renderAnalyticsPage(forecastData, weatherData) {
     kpiContainer.innerHTML = `
         <div class="kpi-card">
             <span class="kpi-label">24h Avg Temp</span>
-            <div class="kpi-value">${avgTemp}Â°${currentUnit}</div>
-            <span class="kpi-sub">Range: ${Math.round(Math.min(...temps))}Â° â€“ ${Math.round(Math.max(...temps))}Â°</span>
+            <div class="kpi-value">${avgTemp}°${currentUnit}</div>
+            <span class="kpi-sub">Range: ${Math.round(Math.min(...temps))}° – ${Math.round(Math.max(...temps))}°</span>
         </div>
         <div class="kpi-card" style="animation-delay: 0.05s">
             <span class="kpi-label">Peak Wind</span>
@@ -1712,7 +1712,7 @@ function renderAnalyticsPage(forecastData, weatherData) {
     const labelsHtml = actualCoords
         .map(
             c => `
-        <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" fill="#2F6BFF" font-size="11" font-weight="700">${c.val}Â°</text>
+        <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" fill="#2F6BFF" font-size="11" font-weight="700">${c.val}°</text>
         <circle cx="${c.x}" cy="${c.y}" r="3.5" fill="#ffffff" stroke="#2F6BFF" stroke-width="2" />
         <text x="${c.x}" y="${height - 8}" text-anchor="middle" fill="#5E5A52" font-size="10.5" font-weight="600">${c.label}</text>
     `
@@ -1741,7 +1741,7 @@ function renderAnalyticsPage(forecastData, weatherData) {
             <div class="metric-track">
                 <div class="metric-fill" style="width: ${slot.main.humidity}%; animation-delay: ${i * 0.05}s"></div>
             </div>
-            <span class="metric-val">${slot.main.humidity}% Â· ${slot.wind.speed}m/s</span>
+            <span class="metric-val">${slot.main.humidity}% · ${slot.wind.speed}m/s</span>
         `;
         barsContainer.appendChild(row);
     });
@@ -1833,7 +1833,7 @@ function renderCalendarPage(forecastData, weatherData) {
             ${weather
                 ? `<div class="cal-weather">
                         <img src="https://openweathermap.org/img/wn/${weather.icon}.png" alt="${weather.description}">
-                        <span class="cal-temp">${Math.round(convertTemperature(weather.max))}Â°</span>
+                        <span class="cal-temp">${Math.round(convertTemperature(weather.max))}°</span>
                        </div>`
                 : ""
             }
@@ -1865,9 +1865,9 @@ function renderCalendarPage(forecastData, weatherData) {
                 </div>
             </div>
             <div class="cal-detail-stats">
-                <span>â†‘ ${Math.round(convertTemperature(active.max))}Â° / â†“ ${Math.round(convertTemperature(active.min))}Â°</span>
-                <span>ðŸ’§ ${Math.round(active.pop * 100)}%</span>
-                <span>ðŸ’¨ ${active.wind} m/s</span>
+                <span>↑ ${Math.round(convertTemperature(active.max))}° / ↓ ${Math.round(convertTemperature(active.min))}°</span>
+                <span>💧 ${Math.round(active.pop * 100)}%</span>
+                <span>💨 ${active.wind} m/s</span>
             </div>
         `;
     }
@@ -1922,7 +1922,7 @@ function applyUnitFromSettings(unit) {
     localStorage.setItem("preferredUnit", unit);
     toggleTemperature();
     renderSettingsPage();
-    showSettingsStatus(`Temperature unit set to Â°${unit}.`);
+    showSettingsStatus(`Temperature unit set to °${unit}.`);
 }
 
 if (setUnitC && setUnitF) {
